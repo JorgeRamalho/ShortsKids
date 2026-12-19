@@ -22,7 +22,14 @@ npm run dev
 
 Abra [http://localhost:3000](http://localhost:3000).
 
+A `index.html` na raiz é só porta de entrada para o Live Server (`Abrir o app` → `localhost:3000`). Na Vercel o app Next.js responde em `/`; não use `index.html` como deploy principal.
+
 PIN inicial da área adulta: `2468`.
+
+### Deploy na Vercel
+
+- `data/store.json` é local e não vai no Git; em produção o app usa `data/store.default.json` (seed curado) e grava mudanças em `/tmp` quando possível.
+- Depois de alterar a curadoria local, regenere o seed de produção se quiser espelhar: `npx tsx scripts/gen-default-store.mjs` e faça deploy de novo.
 
 Opcional: copie `.env.example` para `.env.local` e preencha `YOUTUBE_API_KEY` para ler duração e o selo Made for Kids.
 

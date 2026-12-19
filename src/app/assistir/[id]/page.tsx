@@ -5,7 +5,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORY_LABELS } from "@/lib/classifier";
 import { readFavorites, toggleFavorite } from "@/lib/favorites";
+import { readLikes, toggleLike } from "@/lib/likes";
+import { NavIcon } from "@/components/NavIcon";
 import type { CategoryId, VideoRecord } from "@/lib/types";
+import { StarIcon } from "@/components/StarIcon";
 import { addWatchSeconds, readWatchSeconds } from "@/lib/watch-time";
 
 export default function WatchPage() {
@@ -15,6 +18,7 @@ export default function WatchPage() {
   const [playlist, setPlaylist] = useState<string[]>([]);
   const [limitMin, setLimitMin] = useState(20);
   const [saved, setSaved] = useState(false);
+  const [liked, setLiked] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState("");
 
@@ -27,6 +31,7 @@ export default function WatchPage() {
         setPlaylist(data.playlist || []);
         setLimitMin(data.settings?.dailyLimitMin || 20);
         setSaved(readFavorites().includes(params.id));
+        setLiked(readLikes().includes(params.id));
       })
       .catch((err: Error) => setError(err.message));
   }, [params.id]);
@@ -104,10 +109,28 @@ export default function WatchPage() {
         </div>
         <div className="flex flex-wrap gap-3">
           <button
-            className="rounded-full bg-sun px-5 py-3 font-extrabold"
+            type="button"
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-3 font-extrabold transition ${
+              liked ? "bg-coral text-white" : "bg-white text-ink ring-2 ring-coral/35"
+            }`}
+            aria-pressed={liked}
+            aria-label={liked ? "Remover dos curtidos" : "Curtir este Short"}
+            onClick={() => setLiked(toggleLike(video.id).includes(video.id))}
+          >
+            <NavIcon id="heart" active={liked} className="h-6 w-6" />
+            {liked ? "Curtido" : "Curtir"}
+          </button>
+          <button
+            type="button"
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-3 font-extrabold transition ${
+              saved ? "bg-sun text-ink" : "bg-white text-ink ring-2 ring-sun/40"
+            }`}
+            aria-pressed={saved}
+            aria-label={saved ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             onClick={() => setSaved(toggleFavorite(video.id).includes(video.id))}
           >
-            {saved ? "Guardado" : "Guardar"}
+            <StarIcon filled={saved} className="h-6 w-6" />
+            {saved ? "Favorito" : "Favoritar"}
           </button>
           {prev ? (
             <button

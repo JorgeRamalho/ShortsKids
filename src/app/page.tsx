@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { FeedMosaic } from "@/components/FeedMosaic";
 import { VideoCard, type FeedVideo } from "@/components/VideoCard";
 import { CATEGORY_LABELS } from "@/lib/classifier";
 import type { CategoryId } from "@/lib/types";
@@ -27,8 +28,12 @@ export default function HomePage() {
     const query = category === "todos" ? "" : `?category=${category}`;
     setLoading(true);
     fetch(`/api/feed${query}`)
-      .then((res) => res.json())
+      .then(async (res) => {
+        if (!res.ok) throw new Error("feed");
+        return res.json();
+      })
       .then((data) => setVideos(data.videos || []))
+      .catch(() => setVideos([]))
       .finally(() => setLoading(false));
   }, [category]);
 
@@ -36,28 +41,28 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="kid-card relative overflow-hidden p-6 sm:p-8">
-        <div className="blob -left-8 -top-10 h-32 w-32 bg-sun" />
-        <div className="blob -right-6 bottom-0 h-28 w-28 bg-mint" />
-        <p className="text-sm font-extrabold uppercase tracking-wide text-coral">Feed protegido</p>
-        <h1 className="display mt-2 max-w-2xl text-4xl leading-tight sm:text-5xl">
+      <section className="kid-card relative overflow-hidden p-5 sm:p-8 max-md:rounded-2xl">
+        <div className="blob -left-8 -top-10 h-32 w-32 bg-sun max-md:hidden" />
+        <div className="blob -right-6 bottom-0 h-28 w-28 bg-mint max-md:hidden" />
+        <p className="text-xs font-extrabold uppercase tracking-wide text-coral sm:text-sm">Feed protegido</p>
+        <h1 className="display mt-2 max-w-2xl text-2xl leading-tight sm:text-5xl md:text-4xl">
           Aqui só entram Shorts que passaram pela curadoria.
         </h1>
-        <p className="mt-3 max-w-2xl text-lg text-muted">
+        <p className="mt-2 max-w-2xl text-base text-muted max-md:line-clamp-2 sm:mt-3 sm:text-lg md:line-clamp-none">
           A criança não navega no YouTube aberto. Cada vídeo foi olhado pelo canal, pelo tema e pelos
           sinais de risco. Colorido ou engraçado, sozinho, não basta.
         </p>
         {featured ? (
           <Link
             href={`/assistir/${featured.id}`}
-            className="mt-6 inline-flex rounded-full bg-coral px-6 py-3 text-lg font-extrabold text-white"
+            className="mt-4 inline-flex rounded-full bg-coral px-5 py-2.5 text-base font-extrabold text-white sm:mt-6 sm:px-6 sm:py-3 sm:text-lg"
           >
             Começar a assistir
           </Link>
         ) : null}
       </section>
 
-      <div className="flex gap-2 overflow-x-auto pb-2">
+      <div className="chip-scroll -mx-4 flex gap-2 px-4 pb-2 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
         {CATEGORIES.map((item) => (
           <button
             key={item}
@@ -79,11 +84,11 @@ export default function HomePage() {
           <p className="mt-2 text-muted">Peça a um responsável para revisar a fila de curadoria.</p>
         </div>
       ) : (
-        <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <FeedMosaic>
           {videos.map((video) => (
             <VideoCard key={video.id} video={video} />
           ))}
-        </section>
+        </FeedMosaic>
       )}
     </div>
   );

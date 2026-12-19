@@ -31,6 +31,12 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overflow-x: clip;
+}
+
 html,
 body {
   min-height: 100%;
@@ -38,6 +44,8 @@ body {
 
 body {
   margin: 0;
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
   color: var(--ink);
   background:
     radial-gradient(circle at 12% 8%, #ffe29a 0 18%, transparent 42%),
@@ -78,4 +86,46 @@ select {
   filter: blur(2px);
   opacity: 0.55;
   pointer-events: none;
+}
+
+/* Rolagem horizontal por toque (filtros / temas). */
+.chip-scroll {
+  -webkit-overflow-scrolling: touch;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.chip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Feed estilo YouTube: retângulo 16:9; no celular, ~1 card por “tela” com snap vertical. */
+@media (max-width: 767px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+
+  .feed-mosaic__item {
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    scroll-margin-top: 0.75rem;
+    scroll-margin-bottom: 6rem;
+    min-height: min(calc(100dvh - 10.5rem), 520px);
+    display: flex;
+    align-items: center;
+  }
+
+  .feed-card {
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px #24304718;
+  }
+}
+
+@media (min-width: 768px) {
+  .feed-mosaic__item {
+    min-height: 0;
+  }
 }

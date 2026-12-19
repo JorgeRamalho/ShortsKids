@@ -200,11 +200,19 @@
 
     <script>
       (function () {
-        var APP_ORIGIN = "http://localhost:3000";
+        var isLocalPage =
+          location.hostname === "localhost" ||
+          location.hostname === "127.0.0.1" ||
+          location.protocol === "file:";
+        var APP_ORIGIN = isLocalPage ? "http://localhost:3000" : location.origin;
         var openLink = document.getElementById("open-app");
         var statusEl = document.getElementById("status");
 
         openLink.href = APP_ORIGIN + "/";
+        if (!isLocalPage) {
+          openLink.textContent = "Abrir o app";
+          setStatus("Redirecionando para o app…", true);
+        }
 
         function setStatus(text, ok) {
           statusEl.textContent = text;
@@ -213,6 +221,18 @@
 
         function go() {
           window.location.replace(APP_ORIGIN + "/");
+        }
+
+        if (!isLocalPage) {
+          fetch(APP_ORIGIN + "/api/stats")
+            .then(function (r) {
+              if (r.ok) setTimeout(go, 400);
+              else setStatus("Não foi possível abrir o app. Tente recarregar a página.", false);
+            })
+            .catch(function () {
+              setStatus("Não foi possível abrir o app. Tente recarregar a página.", false);
+            });
+          return;
         }
 
         fetch(APP_ORIGIN + "/", { method: "HEAD", mode: "no-cors" })
