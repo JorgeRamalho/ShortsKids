@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #243047;
+  --muted: #5b6780;
+  --paper: #fff8ec;
+  --card: #ffffff;
+  --sun: #ffbf3c;
+  --coral: #ff6b6b;
+  --mint: #3ecfbf;
+  --sky: #4ea8ff;
+  --grape: #8b7cff;
+  --leaf: #5fbf6b;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+  --color-sun: var(--sun);
+  --color-coral: var(--coral);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-grape: var(--grape);
+  --color-leaf: var(--leaf);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fredoka);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, #ffe29a 0 18%, transparent 42%),
+    radial-gradient(circle at 88% 0%, #b9f3ea 0 16%, transparent 38%),
+    radial-gradient(circle at 80% 90%, #ffd0d0 0 18%, transparent 40%),
+    var(--paper);
+  font-family: var(--font-nunito), "Trebuchet MS", sans-serif;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-fredoka), var(--font-nunito), sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.kid-card {
+  background: var(--card);
+  border: 3px solid #24304714;
+  border-radius: 28px;
+  box-shadow: 0 10px 0 #24304712;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(2px);
+  opacity: 0.55;
+  pointer-events: none;
+}

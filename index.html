@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShortsKids — entrada</title>
+    <meta
+      name="description"
+      content="Curadoria de YouTube Shorts para crianças. Abra o app completo com o servidor Next.js."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #243047;
+        --muted: #5b6780;
+        --paper: #fff8ec;
+        --card: #ffffff;
+        --sun: #ffbf3c;
+        --coral: #ff6b6b;
+        --mint: #3ecfbf;
+        --sky: #4ea8ff;
+        --grape: #8b7cff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        color: var(--ink);
+        font-family: "Nunito", "Trebuchet MS", sans-serif;
+        background:
+          radial-gradient(circle at 12% 8%, #ffe29a 0 18%, transparent 42%),
+          radial-gradient(circle at 88% 0%, #b9f3ea 0 16%, transparent 38%),
+          radial-gradient(circle at 80% 90%, #ffd0d0 0 18%, transparent 40%),
+          var(--paper);
+      }
+
+      h1,
+      .display {
+        font-family: "Fredoka", "Nunito", sans-serif;
+      }
+
+      .wrap {
+        max-width: 32rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 3rem;
+        text-align: center;
+      }
+
+      .card {
+        background: var(--card);
+        border: 3px solid #24304714;
+        border-radius: 28px;
+        box-shadow: 0 10px 0 #24304712;
+        padding: 1.75rem 1.5rem 2rem;
+      }
+
+      .logo {
+        font-size: clamp(2rem, 8vw, 2.75rem);
+        font-weight: 700;
+        margin: 0 0 0.25rem;
+        background: linear-gradient(120deg, var(--coral), var(--sun), var(--mint));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .tagline {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.45;
+      }
+
+      .btn {
+        display: inline-block;
+        width: 100%;
+        max-width: 18rem;
+        padding: 0.9rem 1.25rem;
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        background: var(--sun);
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 1.1rem;
+        text-decoration: none;
+        box-shadow: 0 6px 0 var(--ink);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(2px);
+        box-shadow: 0 4px 0 var(--ink);
+      }
+
+      .btn:focus-visible {
+        outline: 3px solid var(--sky);
+        outline-offset: 3px;
+      }
+
+      .status {
+        margin: 1.25rem 0 0;
+        min-height: 1.5rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .status--ok {
+        color: #2a8f4a;
+      }
+
+      .status--wait {
+        color: var(--muted);
+      }
+
+      .steps {
+        margin-top: 1.75rem;
+        text-align: left;
+        padding: 1.1rem 1.15rem;
+        border-radius: 20px;
+        background: #2430470a;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: var(--ink);
+      }
+
+      .steps h2 {
+        font-family: "Fredoka", sans-serif;
+        font-size: 1.05rem;
+        margin: 0 0 0.6rem;
+      }
+
+      .steps code {
+        background: #fff;
+        padding: 0.1rem 0.35rem;
+        border-radius: 6px;
+        font-size: 0.88em;
+      }
+
+      .steps ol {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+
+      .steps li + li {
+        margin-top: 0.45rem;
+      }
+
+      .hint {
+        margin-top: 1rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <article class="card">
+        <p class="display logo">ShortsKids</p>
+        <p class="tagline">
+          Curadoria de Shorts seguros e educativos. O app completo roda no Next.js — esta página
+          é a porta de entrada pelo Live Server.
+        </p>
+
+        <a id="open-app" class="btn" href="http://localhost:3000/">Abrir o app</a>
+
+        <p id="status" class="status status--wait" aria-live="polite">
+          Verificando se o servidor está ativo…
+        </p>
+
+        <section class="steps" aria-labelledby="como-titulo">
+          <h2 id="como-titulo">Antes de clicar</h2>
+          <ol>
+            <li>No terminal, na pasta do projeto: <code>npm install</code> (só na primeira vez).</li>
+            <li>Inicie o app: <code>npm run dev</code>.</li>
+            <li>Com o servidor em <code>localhost:3000</code>, use o botão acima ou aguarde o redirecionamento automático.</li>
+          </ol>
+        </section>
+
+        <p class="hint">
+          O Live Server mostra esta página estática. Feed, player, APIs e área dos pais só funcionam
+          com <code>npm run dev</code> ou <code>npm run build</code> + <code>npm start</code>.
+          PIN padrão da área adulta: <strong>2468</strong>.
+        </p>
+      </article>
+    </div>
+
+    <script>
+      (function () {
+        var APP_ORIGIN = "http://localhost:3000";
+        var openLink = document.getElementById("open-app");
+        var statusEl = document.getElementById("status");
+
+        openLink.href = APP_ORIGIN + "/";
+
+        function setStatus(text, ok) {
+          statusEl.textContent = text;
+          statusEl.className = "status " + (ok ? "status--ok" : "status--wait");
+        }
+
+        function go() {
+          window.location.replace(APP_ORIGIN + "/");
+        }
+
+        fetch(APP_ORIGIN + "/", { method: "HEAD", mode: "no-cors" })
+          .then(function () {
+            setStatus("Servidor encontrado. Abrindo o ShortsKids…", true);
+            setTimeout(go, 600);
+          })
+          .catch(function () {
+            fetch(APP_ORIGIN + "/api/stats")
+              .then(function (r) {
+                if (r.ok) {
+                  setStatus("Servidor encontrado. Abrindo o ShortsKids…", true);
+                  setTimeout(go, 600);
+                } else {
+                  setStatus(
+                    "Servidor ainda não está rodando. Execute npm run dev no terminal.",
+                    false
+                  );
+                }
+              })
+              .catch(function () {
+                setStatus(
+                  "Servidor ainda não está rodando. Execute npm run dev no terminal.",
+                  false
+                );
+              });
+          });
+      })();
+    </script>
+  </body>
+</html>
