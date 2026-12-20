@@ -1,4 +1,4 @@
-import { shortsPlaylistId, TRUSTED_CHANNELS } from "./channels";
+﻿import { shortsPlaylistId, TRUSTED_CHANNELS } from "./channels";
 
 export interface DiscoveredVideo {
   id: string;

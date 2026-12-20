@@ -36,12 +36,14 @@ function NavTab({
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-center transition ${
+        className={`flex min-h-[4.25rem] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-center transition ${
           active ? "bg-sun text-ink shadow-[0_3px_0_#24304718]" : "text-muted"
         }`}
       >
-        <NavIcon id={icon} active={active} className="h-6 w-6 shrink-0" />
-        <span className="max-w-[4.5rem] text-[0.68rem] font-extrabold leading-tight tracking-tight sm:text-xs">
+        <span className="flex h-7 w-7 items-center justify-center">
+          <NavIcon id={icon} active={active} className="h-6 w-6" />
+        </span>
+        <span className="w-full truncate text-[0.68rem] font-extrabold leading-none tracking-tight sm:text-xs">
           {label}
         </span>
       </Link>
@@ -64,6 +66,7 @@ function NavTab({
 
 export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const watchPage = pathname.startsWith("/assistir");
   const parentArea =
     pathname.startsWith("/pais") ||
     pathname.startsWith("/como-funciona") ||
@@ -79,8 +82,15 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     : KIDS_LINKS;
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-32 pt-4 sm:px-6">
-      <header className="mb-6 flex items-center justify-between gap-3">
+    <div
+      className={`mx-auto flex w-full flex-col ${
+        watchPage
+          ? "assistir-shell shorts-immersive h-dvh max-h-dvh min-h-0 max-w-none overflow-hidden px-0 pb-0 pt-0"
+          : "min-h-screen max-w-6xl px-4 pb-[5.75rem] pt-4 sm:px-6 md:pb-8"
+      }`}
+    >
+      {!watchPage ? (
+      <header className="mb-6 flex shrink-0 items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-3">
           <Mascot size={58} />
           <div>
@@ -88,7 +98,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
             <p className="text-sm text-muted">Shorts escolhidos com cuidado</p>
           </div>
         </Link>
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden flex-wrap items-center justify-end gap-2 md:flex">
           {desktopLinks.map((link) => (
             <NavTab
               key={link.href}
@@ -100,12 +110,16 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       </header>
-      <main className="flex-1">{children}</main>
+      ) : null}
+      <main className={watchPage ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "flex-1"}>
+        {children}
+      </main>
+      {!watchPage ? (
       <nav
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/92 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/95 px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur md:hidden"
         aria-label="Menu principal"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 items-stretch gap-0.5 sm:max-w-6xl sm:gap-1">
+        <div className="mx-auto flex w-full max-w-lg items-stretch justify-between gap-0 sm:max-w-6xl sm:gap-1">
           {KIDS_LINKS.map((link) => (
             <NavTab
               key={link.href}
@@ -118,12 +132,15 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
           ))}
         </div>
       </nav>
+      ) : null}
+      {!watchPage ? (
       <footer className="mt-10 hidden pb-4 text-center text-xs text-muted md:block">
         Os vídeos tocam pelo player oficial do YouTube. ShortsKids não hospeda os arquivos.{" "}
         <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">
           Termos do YouTube
         </a>
       </footer>
+      ) : null}
     </div>
   );
 }

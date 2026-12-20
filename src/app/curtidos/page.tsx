@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FeedMosaic } from "@/components/FeedMosaic";
 import { NavIcon } from "@/components/NavIcon";
 import { VideoCard, type FeedVideo } from "@/components/VideoCard";
 import { readLikes } from "@/lib/likes";
@@ -32,11 +31,11 @@ export default function LikedPage() {
           <p>Nenhum Short curtido ainda. Toque no coração ao assistir um vídeo.</p>
         </div>
       ) : (
-        <FeedMosaic>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {videos.map((video) => (
             <VideoCard key={video.id} video={video} />
           ))}
-        </FeedMosaic>
+        </div>
       )}
     </div>
   );

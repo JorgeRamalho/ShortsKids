@@ -31,12 +31,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  overflow-x: clip;
-}
-
 html,
 body {
   min-height: 100%;
@@ -44,8 +38,6 @@ body {
 
 body {
   margin: 0;
-  overflow-x: clip;
-  touch-action: pan-y pinch-zoom;
   color: var(--ink);
   background:
     radial-gradient(circle at 12% 8%, #ffe29a 0 18%, transparent 42%),
@@ -88,44 +80,310 @@ select {
   pointer-events: none;
 }
 
-/* Rolagem horizontal por toque (filtros / temas). */
-.chip-scroll {
-  -webkit-overflow-scrolling: touch;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  touch-action: pan-x;
+/* /assistir — vídeo no centro do espaço entre header e menu (flex, sem chute de altura). */
+.assistir-shell main {
+  min-height: 0;
 }
 
-.chip-scroll::-webkit-scrollbar {
+.watch-page {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.watch-hero {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.25rem;
+}
+
+.watch-stage {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.watch-player-shell {
+  display: flex;
+  width: fit-content;
+  max-width: min(100%, 21.75rem);
+  max-height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.1rem;
+  border-radius: 1.85rem;
+  background: rgb(255 255 255 / 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 42px rgb(36 48 71 / 10%);
+}
+
+.watch-player {
+  width: min(72vw, 17rem);
+  max-width: 100%;
+  max-height: min(100%, 70dvh);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 1.35rem;
+  background: transparent;
+}
+
+.watch-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 1.35rem;
+}
+
+.watch-details {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: 1rem 0.25rem 2rem;
+}
+
+@media (min-width: 1024px) {
+  .watch-page {
+    display: grid;
+    flex: none;
+    align-items: start;
+    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    gap: 2rem;
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+
+  .watch-hero {
+    flex: none;
+    min-height: min(80dvh, 40rem);
+    padding: 0;
+  }
+
+  .watch-player-shell {
+    max-width: 100%;
+    width: 100%;
+    padding: 1rem;
+  }
+
+  .watch-player {
+    width: 100%;
+    max-width: 20rem;
+    margin-inline: auto;
+  }
+
+  .watch-details {
+    max-width: none;
+    padding: 0.5rem 0 2rem;
+  }
+}
+
+/* Reprodutor vertical estilo YouTube Shorts */
+.shorts-immersive {
+  background: #0b0e14;
+}
+
+.shorts-reel-wrap {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  color: #fff;
+}
+
+.shorts-reel-loading {
+  margin: auto;
+  text-align: center;
+  color: #cfd6e6;
+}
+
+.shorts-reel-chrome {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: max(0.85rem, env(safe-area-inset-top)) 0.75rem 1.25rem;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(11 14 20 / 72%) 0%, transparent 88%);
+}
+
+.shorts-reel-back {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 2px solid rgb(255 255 255 / 38%);
+  border-radius: 999px;
+  padding: 0.5rem 1.05rem 0.5rem 0.7rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: #fff;
+  background: rgb(255 255 255 / 22%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+}
+
+.shorts-reel-back-arrow {
+  font-size: 1.85rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-top: -0.1rem;
+}
+
+.shorts-reel-back-home {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+
+.shorts-reel-back-label {
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.shorts-reel-actions {
+  position: absolute;
+  z-index: 35;
+  top: 54%;
+  right: max(0.35rem, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  transform: translateY(-38%);
+  pointer-events: none;
+}
+
+.shorts-reel-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 55%);
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 35%));
+}
+
+.shorts-reel-action-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.shorts-reel-action--on.shorts-reel-action--heart {
+  color: #ff6b6b;
+}
+
+.shorts-reel-action--on.shorts-reel-action--star {
+  color: #ffbf3c;
+}
+
+.shorts-reel {
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.shorts-reel::-webkit-scrollbar {
   display: none;
 }
 
-/* Feed estilo YouTube: retângulo 16:9; no celular, ~1 card por “tela” com snap vertical. */
-@media (max-width: 767px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
+.shorts-reel-slide {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-top: max(4.25rem, calc(env(safe-area-inset-top) + 3.25rem));
+  padding-bottom: 0.75rem;
+  background: #0b0e14;
+}
 
-  .feed-mosaic__item {
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
-    scroll-margin-top: 0.75rem;
-    scroll-margin-bottom: 6rem;
-    min-height: min(calc(100dvh - 10.5rem), 520px);
-    display: flex;
-    align-items: center;
-  }
+.shorts-reel-player {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: min(32rem, calc(100% - 2.75rem));
+  max-height: calc(100% - 0.5rem);
+  margin-inline: auto;
+}
 
-  .feed-card {
-    width: 100%;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px #24304718;
-  }
+.shorts-reel-iframe,
+.shorts-reel-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  background: #000;
+}
+
+.shorts-reel-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 3.5rem 1rem max(1.25rem, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgb(11 14 20 / 84%) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.shorts-reel-channel {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  opacity: 0.9;
+}
+
+.shorts-reel-title {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-fredoka), var(--font-nunito), sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 @media (min-width: 768px) {
-  .feed-mosaic__item {
-    min-height: 0;
+  .shorts-reel-player {
+    width: min(100%, 24rem);
+    height: min(100%, calc(100dvh - 1rem));
+    aspect-ratio: 9 / 16;
+    border-radius: 1.15rem;
+    overflow: hidden;
+  }
+
+  .shorts-reel-iframe,
+  .shorts-reel-poster {
+    border-radius: 1.15rem;
   }
 }

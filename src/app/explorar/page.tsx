@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FeedMosaic } from "@/components/FeedMosaic";
 import { VideoCard, type FeedVideo } from "@/components/VideoCard";
 import { CATEGORY_LABELS } from "@/lib/classifier";
 import type { CategoryId } from "@/lib/types";
@@ -26,24 +25,20 @@ export default function ExplorePage() {
   useEffect(() => {
     setLoading(true);
     fetch(`/api/feed?category=${active}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error("feed");
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((data) => setVideos(data.videos || []))
-      .catch(() => setVideos([]))
       .finally(() => setLoading(false));
   }, [active]);
 
   return (
     <div className="space-y-6">
-      <h1 className="display text-3xl sm:text-4xl">Explorar por tema</h1>
-      <div className="chip-scroll -mx-4 flex gap-3 px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-4">
+      <h1 className="display text-4xl">Explorar por tema</h1>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {BLOCKS.map((block) => (
           <button
             key={block.id}
             onClick={() => setActive(block.id)}
-            className={`kid-card min-w-[72%] shrink-0 p-4 text-left text-ink sm:min-w-[280px] md:min-w-0 ${
+            className={`kid-card p-4 text-left text-ink ${
               active === block.id ? `${block.color} ring-4 ring-ink/15` : "bg-white"
             }`}
           >
@@ -57,11 +52,11 @@ export default function ExplorePage() {
       ) : videos.length === 0 ? (
         <p className="text-muted">Ainda não há Shorts aprovados neste tema.</p>
       ) : (
-        <FeedMosaic>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {videos.map((video) => (
-            <VideoCard key={video.id} video={video} />
+            <VideoCard key={video.id} video={video} category={active} />
           ))}
-        </FeedMosaic>
+        </div>
       )}
       <p className="text-sm text-muted">
         Quer entender os critérios?{" "}

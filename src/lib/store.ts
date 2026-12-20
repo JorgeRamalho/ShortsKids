@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
+﻿import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import seedRaw from "@/data/seed-raw.json";
 import { classifyVideo } from "./classifier";
@@ -7,16 +7,7 @@ import type { AppSettings, StoreData, VideoRecord } from "./types";
 import type { DiscoveredVideo } from "./youtube";
 
 const DATA_DIR = path.join(process.cwd(), "data");
-const DEFAULT_STORE_PATH = path.join(DATA_DIR, "store.default.json");
-
-function writableStorePath() {
-  if (process.env.VERCEL) {
-    return path.join("/tmp", "shortskids-store.json");
-  }
-  return path.join(DATA_DIR, "store.json");
-}
-
-let STORE_PATH = writableStorePath();
+const STORE_PATH = path.join(DATA_DIR, "store.json");
 
 const DEFAULT_SETTINGS: AppSettings = {
   dailyLimitMin: 20,
@@ -83,7 +74,7 @@ function seedVideos(): VideoRecord[] {
   );
 }
 
-export async function createDefaultStore(): Promise<StoreData> {
+async function createDefaultStore(): Promise<StoreData> {
   const pin = hashPin("2468");
   return {
     pinSalt: pin.salt,
@@ -94,42 +85,20 @@ export async function createDefaultStore(): Promise<StoreData> {
   };
 }
 
-async function readJsonFile(filePath: string): Promise<StoreData | null> {
+export async function readStore(): Promise<StoreData> {
   try {
-    const raw = await readFile(filePath, "utf8");
+    const raw = await readFile(STORE_PATH, "utf8");
     return JSON.parse(raw) as StoreData;
   } catch {
-    return null;
-  }
-}
-
-export async function readStore(): Promise<StoreData> {
-  STORE_PATH = writableStorePath();
-
-  const layered = [
-    STORE_PATH,
-    path.join(DATA_DIR, "store.json"),
-    DEFAULT_STORE_PATH,
-  ];
-  for (const filePath of layered) {
-    const data = await readJsonFile(filePath);
-    if (data) return data;
-  }
-
-  const created = await createDefaultStore();
-  try {
+    const created = await createDefaultStore();
     await writeStore(created);
-  } catch {
-    // Sem disco gravável (ex.: cold start na Vercel): serve o seed em memória.
+    return created;
   }
-  return created;
 }
 
 export async function writeStore(data: StoreData) {
-  STORE_PATH = writableStorePath();
   writeQueue = writeQueue.then(async () => {
-    const dir = path.dirname(STORE_PATH);
-    await mkdir(dir, { recursive: true });
+    await mkdir(DATA_DIR, { recursive: true });
     await writeFile(STORE_PATH, JSON.stringify(data, null, 2), "utf8");
   });
   await writeQueue;
