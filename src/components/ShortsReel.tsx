@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavIcon } from "@/components/NavIcon";
+import { onHomeIconClick } from "@/lib/navigateHome";
 import { readFavorites, toggleFavorite } from "@/lib/favorites";
 import { readLikes, toggleLike } from "@/lib/likes";
 
@@ -112,7 +113,12 @@ export function ShortsReel({
   return (
     <div className="shorts-reel-wrap" data-testid="shorts-reel-shell">
       <header className="shorts-reel-chrome">
-        <Link href="/" className="shorts-reel-back" aria-label="Voltar ao início">
+        <Link
+          href="/"
+          className="shorts-reel-back"
+          aria-label="Voltar ao início"
+          onClick={(e) => onHomeIconClick(e, false)}
+        >
           <span className="shorts-reel-back-arrow" aria-hidden>
             ←
           </span>

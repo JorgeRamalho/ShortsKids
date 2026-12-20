@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { onHomeIconClick } from "@/lib/navigateHome";
 import { BackToTop } from "./BackToTop";
 import { Mascot } from "./Mascot";
 import { NavIcon, type NavIconId } from "./NavIcon";
@@ -25,17 +26,23 @@ function NavTab({
   icon,
   active,
   compact,
+  isAlreadyHome,
 }: {
   href: string;
   label: string;
   icon: NavIconId;
   active: boolean;
   compact?: boolean;
+  isAlreadyHome: boolean;
 }) {
+  const homeRefresh =
+    href === "/" ? (e: React.MouseEvent<HTMLAnchorElement>) => onHomeIconClick(e, !!isAlreadyHome) : undefined;
+
   if (compact) {
     return (
       <Link
         href={href}
+        onClick={homeRefresh}
         aria-current={active ? "page" : undefined}
         className={`flex min-h-[4.25rem] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-center transition ${
           active ? "bg-sun text-ink shadow-[0_3px_0_#24304718]" : "text-muted"
@@ -54,6 +61,7 @@ function NavTab({
   return (
     <Link
       href={href}
+      onClick={homeRefresh}
       aria-current={active ? "page" : undefined}
       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold ${
         active ? "bg-ink text-white" : "bg-white/80 text-ink"
@@ -112,6 +120,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
               label={link.label}
               icon={link.icon}
               active={linkActive(pathname, link.href)}
+              isAlreadyHome={pathname === "/"}
             />
           ))}
         </nav>
@@ -137,6 +146,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
               label={link.label}
               icon={link.icon}
               active={linkActive(pathname, link.href)}
+              isAlreadyHome={pathname === "/"}
               compact
             />
           ))}
