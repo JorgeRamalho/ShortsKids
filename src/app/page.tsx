@@ -27,8 +27,12 @@ export default function HomePage() {
     const query = category === "todos" ? "" : `?category=${category}`;
     setLoading(true);
     fetch(`/api/feed${query}`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("feed");
+        return res.json();
+      })
       .then((data) => setVideos(data.videos || []))
+      .catch(() => setVideos([]))
       .finally(() => setLoading(false));
   }, [category]);
 
@@ -63,8 +67,9 @@ export default function HomePage() {
         {CATEGORIES.map((item) => (
           <button
             key={item}
+            type="button"
             onClick={() => setCategory(item)}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold touch-manipulation ${
               category === item ? "bg-ink text-white" : "bg-white"
             }`}
           >

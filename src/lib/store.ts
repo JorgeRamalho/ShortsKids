@@ -1,13 +1,28 @@
 ﻿import { mkdir, readFile, writeFile } from "fs/promises";
+import os from "os";
 import path from "path";
 import seedRaw from "@/data/seed-raw.json";
+import productionSeed from "../../data/store.default.json";
 import { classifyVideo } from "./classifier";
 import { hashPin } from "./auth";
 import type { AppSettings, StoreData, VideoRecord } from "./types";
 import type { DiscoveredVideo } from "./youtube";
 
 const DATA_DIR = path.join(process.cwd(), "data");
-const STORE_PATH = path.join(DATA_DIR, "store.json");
+const LOCAL_STORE_PATH = path.join(DATA_DIR, "store.json");
+const DEFAULT_STORE_PATH = path.join(DATA_DIR, "store.default.json");
+
+function isVercelRuntime() {
+  return process.env.VERCEL === "1";
+}
+
+/** Writable path: local `data/store.json`, or `/tmp` on Vercel (deploy filesystem is read-only). */
+function writableStorePath() {
+  if (isVercelRuntime()) {
+    return path.join(os.tmpdir(), "shortskids-store.json");
+  }
+  return LOCAL_STORE_PATH;
+}
 
 const DEFAULT_SETTINGS: AppSettings = {
   dailyLimitMin: 20,
@@ -74,7 +89,7 @@ function seedVideos(): VideoRecord[] {
   );
 }
 
-async function createDefaultStore(): Promise<StoreData> {
+export async function createDefaultStore(): Promise<StoreData> {
   const pin = hashPin("2468");
   return {
     pinSalt: pin.salt,
@@ -85,21 +100,44 @@ async function createDefaultStore(): Promise<StoreData> {
   };
 }
 
-export async function readStore(): Promise<StoreData> {
+async function readStoreFile(filePath: string): Promise<StoreData | null> {
   try {
-    const raw = await readFile(STORE_PATH, "utf8");
+    const raw = await readFile(filePath, "utf8");
     return JSON.parse(raw) as StoreData;
   } catch {
-    const created = await createDefaultStore();
-    await writeStore(created);
-    return created;
+    return null;
   }
 }
 
+function loadBundledDefaultStore(): StoreData {
+  return productionSeed as StoreData;
+}
+
+export async function readStore(): Promise<StoreData> {
+  const writable = writableStorePath();
+  const candidates = isVercelRuntime()
+    ? [writable, DEFAULT_STORE_PATH]
+    : [LOCAL_STORE_PATH, writable];
+
+  for (const filePath of candidates) {
+    const store = await readStoreFile(filePath);
+    if (store) return store;
+  }
+
+  const initial = loadBundledDefaultStore();
+  try {
+    await writeStore(initial);
+  } catch {
+    // Em produção sem disco gravável ainda devolvemos o seed curado.
+  }
+  return initial;
+}
+
 export async function writeStore(data: StoreData) {
+  const storePath = writableStorePath();
   writeQueue = writeQueue.then(async () => {
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(STORE_PATH, JSON.stringify(data, null, 2), "utf8");
+    await mkdir(path.dirname(storePath), { recursive: true });
+    await writeFile(storePath, JSON.stringify(data, null, 2), "utf8");
   });
   await writeQueue;
 }
