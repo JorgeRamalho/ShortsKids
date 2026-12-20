@@ -9,8 +9,10 @@ export default function PrivacyPage() {
       <section className="kid-card space-y-3 p-5">
         <h2 className="display text-2xl">O que não coletamos</h2>
         <p>
-          Não pedimos nome, e-mail, foto nem localização da criança. Favoritos e tempo de tela ficam
-          no próprio aparelho. Não há anúncio nosso, comentário, chat nem login infantil.
+          Não pedimos nome, e-mail, foto nem localização da criança. Favoritos podem ficar só no
+          aparelho ou, se o responsável entrar com a conta, ficam ligados a essa conta (só IDs dos
+          vídeos). O tempo de tela continua no aparelho. Não há anúncio nosso, comentário, chat nem
+          login infantil.
         </p>
       </section>
       <section className="kid-card space-y-3 p-5">
@@ -32,8 +34,11 @@ export default function PrivacyPage() {
       <section className="kid-card space-y-3 p-5">
         <h2 className="display text-2xl">Área adulta</h2>
         <p>
-          O PIN do responsável fica no servidor local, em hash. A sessão adulta dura algumas horas e
-          usa cookie HttpOnly.
+          Dados do cadastro do responsável (e-mail, CPF e senha) ficam em banco SQLite no perfil do
+          usuário do sistema (<code>~/.shortskids/users.db</code>), com campos sensíveis em hash. O PIN
+          de proteção do aparelho
+          também é armazenado em hash no acervo local. A sessão adulta dura algumas horas e usa
+          cookie HttpOnly.
         </p>
       </section>
     </article>

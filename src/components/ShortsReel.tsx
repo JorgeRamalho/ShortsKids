@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavIcon } from "@/components/NavIcon";
 import { onHomeIconClick } from "@/lib/navigateHome";
-import { readFavorites, toggleFavorite } from "@/lib/favorites";
+import { loadFavorites, toggleFavoriteAsync } from "@/lib/favorites";
 import { readLikes, toggleLike } from "@/lib/likes";
 
 export type ReelVideo = {
@@ -52,7 +52,7 @@ export function ShortsReel({
   );
 
   useEffect(() => {
-    setFavorites(readFavorites());
+    void loadFavorites().then(({ ids }) => setFavorites(ids));
     setLikes(readLikes());
   }, []);
 
@@ -144,7 +144,9 @@ export function ShortsReel({
             className={`shorts-reel-action${saved ? " shorts-reel-action--on shorts-reel-action--star" : ""}`}
             aria-pressed={saved}
             aria-label={saved ? "Remover dos favoritos" : "Guardar nos favoritos"}
-            onClick={() => setFavorites(toggleFavorite(activeVideo.id))}
+            onClick={() => {
+              void toggleFavoriteAsync(activeVideo.id).then(({ ids }) => setFavorites(ids));
+            }}
           >
             <NavIcon id="star" active={saved} className="h-7 w-7" />
             <span className="shorts-reel-action-label">Favorito</span>

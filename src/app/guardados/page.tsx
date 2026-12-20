@@ -3,19 +3,24 @@
 import { useEffect, useState } from "react";
 import { NavIcon } from "@/components/NavIcon";
 import { VideoCard, type FeedVideo } from "@/components/VideoCard";
-import { readFavorites } from "@/lib/favorites";
+import { loadFavorites } from "@/lib/favorites";
 
 export default function SavedPage() {
   const [videos, setVideos] = useState<FeedVideo[]>([]);
+  const [synced, setSynced] = useState(false);
 
   useEffect(() => {
-    const ids = readFavorites();
-    fetch("/api/feed")
-      .then((res) => res.json())
-      .then((data) => {
-        const all = (data.videos || []) as FeedVideo[];
-        setVideos(ids.map((id) => all.find((video) => video.id === id)).filter(Boolean) as FeedVideo[]);
-      });
+    void loadFavorites().then(({ ids, synced: isSynced }) => {
+      setSynced(isSynced);
+      fetch("/api/feed")
+        .then((res) => res.json())
+        .then((data) => {
+          const all = (data.videos || []) as FeedVideo[];
+          setVideos(
+            ids.map((id) => all.find((video) => video.id === id)).filter(Boolean) as FeedVideo[],
+          );
+        });
+    });
   }, []);
 
   return (
@@ -25,7 +30,9 @@ export default function SavedPage() {
         Favoritos
       </h1>
       <p className="text-muted">
-        Os favoritos ficam só neste aparelho. Não pedimos nome nem e-mail da criança.
+        {synced
+          ? "Estes favoritos estão na conta do responsável e acompanham o login em qualquer aparelho."
+          : "Sem login do responsável, os favoritos ficam só neste aparelho. Não pedimos nome nem e-mail da criança."}
       </p>
       {videos.length === 0 ? (
         <div

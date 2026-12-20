@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ParentAuthGate } from "@/components/ParentAuthGate";
 import { CATEGORY_LABELS, EXCLUSION_LABELS } from "@/lib/classifier";
 import type { Decision, VideoRecord } from "@/lib/types";
 
@@ -15,14 +16,15 @@ interface Stats {
   pinIsDefault?: boolean;
   apiEnabled: boolean;
   parent: boolean;
+  hasParentAccount?: boolean;
+  parentAccount?: { fullName: string; email: string };
 }
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
-  const [pin, setPin] = useState("");
-  const [nextPin, setNextPin] = useState("");
   const [error, setError] = useState("");
   const [stats, setStats] = useState<Stats | null>(null);
+  const [hasAccount, setHasAccount] = useState(false);
   const [review, setReview] = useState<VideoRecord[]>([]);
   const [rejected, setRejected] = useState<VideoRecord[]>([]);
   const [url, setUrl] = useState("");
@@ -32,9 +34,13 @@ export default function ParentPage() {
   const [limit, setLimit] = useState(20);
 
   async function refresh() {
-    const statsRes = await fetch("/api/stats").then((res) => res.json());
+    const [statsRes, parentMeta] = await Promise.all([
+      fetch("/api/stats").then((res) => res.json()),
+      fetch("/api/parent").then((res) => res.json()),
+    ]);
     setStats(statsRes);
     setUnlocked(Boolean(statsRes.parent));
+    setHasAccount(Boolean(parentMeta.hasAccount));
     setLimit(statsRes.settings?.dailyLimitMin || 20);
     if (statsRes.parent) {
       const reviewRes = await fetch("/api/review").then((res) => res.json());
@@ -48,23 +54,6 @@ export default function ParentPage() {
   useEffect(() => {
     refresh();
   }, []);
-
-  async function unlock() {
-    setError("");
-    const res = await fetch("/api/parent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin, nextPin: nextPin || undefined }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Não foi possível entrar.");
-      return;
-    }
-    setPin("");
-    setNextPin("");
-    await refresh();
-  }
 
   async function decide(id: string, decision: Decision) {
     await fetch("/api/review", {
@@ -109,47 +98,7 @@ export default function ParentPage() {
   }
 
   if (!unlocked) {
-    return (
-      <div className="mx-auto max-w-md kid-card p-6">
-        <h1 className="display text-3xl">Área do responsável</h1>
-        <p className="mt-2 text-muted">
-          Esta porta existe para a criança não mudar a curadoria. PIN inicial: <strong>2468</strong>.
-          Troque depois do primeiro acesso.
-        </p>
-        <label className="field-label" htmlFor="parent-pin">
-          PIN
-        </label>
-        <input
-          id="parent-pin"
-          name="parent-pin"
-          value={pin}
-          onChange={(event) => setPin(event.target.value)}
-          inputMode="numeric"
-          autoComplete="off"
-          className="field-input mt-1"
-        />
-        <label className="field-label" htmlFor="parent-next-pin">
-          Novo PIN (opcional)
-        </label>
-        <input
-          id="parent-next-pin"
-          name="parent-next-pin"
-          value={nextPin}
-          onChange={(event) => setNextPin(event.target.value)}
-          inputMode="numeric"
-          autoComplete="off"
-          className="field-input mt-1"
-        />
-        {error ? (
-          <p className="mt-3 font-bold text-coral" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <button type="button" onClick={unlock} className="btn-primary mt-5 w-full">
-          Entrar
-        </button>
-      </div>
-    );
+    return <ParentAuthGate hasAccount={hasAccount} onSuccess={refresh} />;
   }
 
   return (
@@ -157,7 +106,15 @@ export default function ParentPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="display text-4xl">Painel do responsável</h1>
-          <p className="text-muted">A criança só vê o que estiver aprovado.</p>
+          <p className="text-muted">
+            A criança só vê o que estiver aprovado.
+            {stats?.parentAccount?.fullName ? (
+              <>
+                {" "}
+                Olá, <strong>{stats.parentAccount.fullName.split(" ")[0]}</strong>.
+              </>
+            ) : null}
+          </p>
         </div>
         <button
           className="rounded-full bg-white px-4 py-2 font-bold"

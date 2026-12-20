@@ -77,6 +77,25 @@ export interface AppSettings {
   maxAge: AgeBand;
 }
 
+export interface ParentAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  cpfSalt: string;
+  cpfHash: string;
+  birthDate: string;
+  city: string;
+  state: string;
+  relationship: string;
+  childrenCount: number;
+  childAgeBand: AgeBand;
+  passwordSalt: string;
+  passwordHash: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface StoreData {
   pinSalt: string;
   pinHash: string;
@@ -84,6 +103,8 @@ export interface StoreData {
   settings: AppSettings;
   videos: VideoRecord[];
   lastScan?: ScanLog;
+  /** @deprecated migrado para SQLite (`data/users.db`); removido na primeira leitura após upgrade. */
+  parentAccount?: ParentAccount;
 }
 
 export interface ClassificationInput {

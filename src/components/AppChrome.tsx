@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { onHomeIconClick } from "@/lib/navigateHome";
 import { BackToTop } from "./BackToTop";
 import { Mascot } from "./Mascot";
@@ -14,6 +15,12 @@ const KIDS_LINKS: { href: string; label: string; icon: NavIconId }[] = [
   { href: "/guardados", label: "Favoritos", icon: "star" },
   { href: "/pais", label: "Pais", icon: "lock" },
 ];
+
+function firstNameFromFullName(fullName: string) {
+  const trimmed = fullName.trim();
+  if (!trimmed) return null;
+  return trimmed.split(/\s+/)[0] ?? null;
+}
 
 function linkActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -44,9 +51,7 @@ function NavTab({
         href={href}
         onClick={homeRefresh}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-[4.25rem] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-2 text-center transition ${
-          active ? "bg-sun text-ink shadow-[0_3px_0_#24304718]" : "text-muted"
-        }`}
+        className="nav-link-compact"
       >
         <span className="flex h-7 w-7 items-center justify-center">
           <NavIcon id={icon} active={active} className="h-6 w-6" />
@@ -63,9 +68,7 @@ function NavTab({
       href={href}
       onClick={homeRefresh}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold ${
-        active ? "bg-ink text-white" : "bg-white/80 text-ink"
-      }`}
+      className="nav-link"
     >
       <NavIcon id={icon} active={active} className="h-4 w-4 shrink-0" />
       {label}
@@ -81,14 +84,46 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/como-funciona") ||
     pathname.startsWith("/privacidade");
 
+  const [parentNavLabel, setParentNavLabel] = useState("Pais");
+
+  useEffect(() => {
+    if (parentArea) return;
+    let cancelled = false;
+    fetch("/api/parent")
+      .then((res) => res.json())
+      .then((data: { unlocked?: boolean; account?: { fullName?: string } }) => {
+        if (cancelled) return;
+        if (data.unlocked && data.account?.fullName) {
+          const first = firstNameFromFullName(data.account.fullName);
+          setParentNavLabel(first ?? "Pais");
+        } else {
+          setParentNavLabel("Pais");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setParentNavLabel("Pais");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname, parentArea]);
+
+  const kidsLinks = useMemo(
+    () =>
+      KIDS_LINKS.map((link) =>
+        link.href === "/pais" ? { ...link, label: parentNavLabel } : link,
+      ),
+    [parentNavLabel],
+  );
+
   const desktopLinks = parentArea
     ? [
-        { href: "/pais", label: "Painel", icon: "lock" as const },
-        { href: "/como-funciona", label: "Como funciona", icon: "explore" as const },
+        { href: "/pais", label: "Login", icon: "user" as const },
+        { href: "/como-funciona", label: "Como funciona", icon: "pc" as const },
         { href: "/privacidade", label: "Privacidade", icon: "lock" as const },
-        { href: "/", label: "Voltar ao feed", icon: "home" as const },
+        { href: "/", label: "Voltar", icon: "home" as const },
       ]
-    : KIDS_LINKS;
+    : kidsLinks;
 
   return (
     <div
@@ -139,7 +174,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         aria-label="Menu principal"
       >
         <div className="mx-auto flex w-full max-w-lg items-stretch justify-between gap-0 sm:max-w-6xl sm:gap-1">
-          {KIDS_LINKS.map((link) => (
+          {kidsLinks.map((link) => (
             <NavTab
               key={link.href}
               href={link.href}

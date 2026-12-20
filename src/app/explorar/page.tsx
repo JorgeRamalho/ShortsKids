@@ -45,9 +45,7 @@ export default function ExplorePage() {
           type="button"
           onClick={() => setActive("all")}
           aria-pressed={active === "all"}
-          className={`min-h-[var(--touch-min)] touch-manipulation rounded-full px-4 py-2 text-sm font-extrabold ${
-            active === "all" ? "bg-ink text-white" : "bg-white text-ink"
-          }`}
+          className="chip"
         >
           Todos
         </button>
@@ -57,9 +55,7 @@ export default function ExplorePage() {
             type="button"
             onClick={() => setActive(id)}
             aria-pressed={active === id}
-            className={`min-h-[var(--touch-min)] touch-manipulation rounded-full px-4 py-2 text-sm font-extrabold ${
-              active === id ? "bg-sun text-ink ring-2 ring-ink/10" : "bg-white text-ink"
-            }`}
+            className="chip"
           >
             {CATEGORY_LABELS[id]}
           </button>

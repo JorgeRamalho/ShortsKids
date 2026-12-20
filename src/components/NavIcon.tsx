@@ -1,6 +1,6 @@
 import { StarIcon } from "./StarIcon";
 
-export type NavIconId = "home" | "explore" | "heart" | "star" | "lock";
+export type NavIconId = "home" | "explore" | "heart" | "star" | "lock" | "user" | "pc";
 
 const stroke = {
   fill: "none" as const,
@@ -51,6 +51,26 @@ export function NavIcon({
       <svg className={className} viewBox="0 0 24 24" aria-hidden {...stroke}>
         <circle cx="10.5" cy="10.5" r="6.25" />
         <path d="m15.75 15.75 5.25 5.25" />
+      </svg>
+    );
+  }
+
+  if (id === "user") {
+    return (
+      <svg className={className} viewBox="0 0 24 24" aria-hidden {...stroke}>
+        <circle cx="12" cy="8" r="3.75" />
+        <path d="M5 20.5c1.35-4.1 4.35-6.25 7-6.25s5.65 2.15 7 6.25" />
+      </svg>
+    );
+  }
+
+  if (id === "pc") {
+    return (
+      <svg className={className} viewBox="0 0 24 24" aria-hidden {...stroke}>
+        <rect x="3.5" y="4.5" width="17" height="11.5" rx="1.75" />
+        <path d="M8 19.5h8" />
+        <path d="M10 19.5v-2.5h4v2.5" />
+        {active ? <circle cx="12" cy="10.25" r="1" fill="currentColor" stroke="none" /> : null}
       </svg>
     );
   }
