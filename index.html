@@ -114,6 +114,11 @@
         outline-offset: 3px;
       }
 
+      button.btn {
+        cursor: pointer;
+        font: inherit;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .btn {
           transition: none;
@@ -182,6 +187,10 @@
         color: var(--muted);
         line-height: 1.45;
       }
+
+      .page-end {
+        margin-top: 1.75rem;
+      }
     </style>
   </head>
   <body>
@@ -212,6 +221,12 @@
           O Live Server mostra esta página estática. Feed, player, APIs e área dos pais só funcionam
           com <code>npm run dev</code> ou <code>npm run build</code> + <code>npm start</code>.
           PIN padrão da área adulta: <strong>2468</strong>.
+        </p>
+
+        <p class="page-end">
+          <button type="button" class="btn" id="scroll-top">
+            ↻ Voltar ao topo
+          </button>
         </p>
       </article>
     </div>
@@ -279,6 +294,13 @@
                 );
               });
           });
+
+        var scrollTopBtn = document.getElementById("scroll-top");
+        if (scrollTopBtn) {
+          scrollTopBtn.addEventListener("click", function () {
+            window.scrollTo(0, 0);
+          });
+        }
       })();
     </script>
   </body>

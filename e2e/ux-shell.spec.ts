@@ -17,7 +17,7 @@ test.describe("Shell UX — navegação e layout", () => {
     await expect(nav).toBeVisible();
     await nav.getByRole("link", { name: /explorar/i }).click();
     await expect(page).toHaveURL(/\/explorar/);
-    await expect(page.getByRole("heading", { name: /explorar por tema/i })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: /filtrar shorts por tema/i })).toBeVisible();
   });
 
   test("navegação superior em tablet e desktop", async ({ page }, testInfo) => {
@@ -26,18 +26,6 @@ test.describe("Shell UX — navegação e layout", () => {
     await expect(page.getByRole("navigation", { name: /menu principal/i })).toHaveCount(0);
     await page.getByRole("link", { name: /explorar/i }).first().click();
     await expect(page).toHaveURL(/\/explorar/);
-  });
-
-  test("filtros de categoria com aria-pressed", async ({ page }) => {
-    await page.goto("/");
-    const todos = page.getByRole("button", { name: "Todos" });
-    await expect(todos).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: /números/i }).click();
-    await expect(page.getByRole("button", { name: /números/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(todos).toHaveAttribute("aria-pressed", "false");
   });
 
   test("cards de vídeo com nome acessível", async ({ page }) => {

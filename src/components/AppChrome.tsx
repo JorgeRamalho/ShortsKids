@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BackToTop } from "./BackToTop";
 import { Mascot } from "./Mascot";
 import { NavIcon, type NavIconId } from "./NavIcon";
 
@@ -142,8 +143,9 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
       ) : null}
+      {!watchPage ? <BackToTop /> : null}
       {!watchPage ? (
-      <footer className="mt-10 hidden pb-4 text-center text-xs text-muted md:block">
+      <footer className="mt-6 hidden pb-4 text-center text-xs text-muted md:block">
         Os vídeos tocam pelo player oficial do YouTube. ShortsKids não hospeda os arquivos.{" "}
         <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">
           Termos do YouTube
