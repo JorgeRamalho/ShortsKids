@@ -9,8 +9,9 @@ export default function HowItWorksPage() {
       <section className="kid-card space-y-3 p-5">
         <h2 className="display text-2xl">1. Descoberta</h2>
         <p>
-          Em vez de varrer o feed infinito, o sistema lê os Shorts recentes de uma lista de canais
-          confiáveis. Sem chave da API, isso é feito pelos feeds RSS públicos de Shorts. Com
+          Em vez de varrer o feed infinito, o sistema lê apenas Shorts recentes de canais infantis
+          especializados — educativos, lúdicos, didáticos, música infantil, ciência para crianças e
+          similares. Sem chave da API, isso é feito pelos feeds RSS públicos de Shorts. Com
           `YOUTUBE_API_KEY`, usa a YouTube Data API, que também informa duração e o selo Made for Kids.
         </p>
       </section>
@@ -18,9 +19,10 @@ export default function HowItWorksPage() {
         <h2 className="display text-2xl">2. Análise do conteúdo real</h2>
         <p>
           Título e descrição passam por regras de exclusão: violência, linguagem imprópria, desafios
-          perigosos, sustos, sexualização, drogas, isca de atenção e publicidade dirigida à criança.
-          Também entram sinais positivos: números, letras, ciência, natureza, música, emoções, arte e
-          rotina.
+          perigosos, sustos, sexualização, drogas, isca de atenção, publicidade dirigida à criança e
+          entretenimento genérico (jogos, memes, vlogs, reações) fora do perfil educativo. Também
+          entram sinais positivos: números, letras, ciência, natureza, música, emoções, arte, rotina e
+          aprendizado lúdico.
         </p>
       </section>
       <section className="kid-card space-y-3 p-5">

@@ -24,12 +24,17 @@ export function VideoCard({
       ? `?category=${encodeURIComponent(category)}`
       : "";
   return (
-    <Link href={`/assistir/${video.id}${query}`} className="kid-card group overflow-hidden">
+    <Link
+      href={`/assistir/${video.id}${query}`}
+      className="kid-card card-hit group overflow-hidden"
+      aria-label={`Assistir: ${video.title}, canal ${video.channel}`}
+    >
       <div className="relative aspect-[9/14] overflow-hidden bg-sky/20">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={video.thumbnail}
           alt=""
+          aria-hidden="true"
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold">

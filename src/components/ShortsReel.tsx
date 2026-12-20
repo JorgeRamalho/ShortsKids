@@ -61,9 +61,19 @@ export function ShortsReel({
 
   useEffect(() => {
     const scroller = scrollerRef.current;
-    const slide = slideRefs.current.get(initialId);
-    if (!scroller || !slide) return;
-    scroller.scrollTop = slide.offsetTop;
+    if (!scroller) return;
+
+    const scrollToInitial = () => {
+      const slide = slideRefs.current.get(initialId);
+      if (!slide) return;
+      scroller.scrollTop = slide.offsetTop;
+    };
+
+    scrollToInitial();
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(scrollToInitial);
+    });
+    return () => cancelAnimationFrame(raf);
   }, [videos, initialId]);
 
   const commitActive = useCallback(
@@ -100,7 +110,7 @@ export function ShortsReel({
   const saved = activeVideo ? favorites.includes(activeVideo.id) : false;
 
   return (
-    <div className="shorts-reel-wrap">
+    <div className="shorts-reel-wrap" data-testid="shorts-reel-shell">
       <header className="shorts-reel-chrome">
         <Link href="/" className="shorts-reel-back" aria-label="Voltar ao início">
           <span className="shorts-reel-back-arrow" aria-hidden>
@@ -163,7 +173,12 @@ export function ShortsReel({
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={video.thumbnail} alt="" className="shorts-reel-poster" />
+                  <img
+                    src={video.thumbnail}
+                    alt=""
+                    aria-hidden="true"
+                    className="shorts-reel-poster"
+                  />
                 )}
               </div>
               <div className="shorts-reel-caption">

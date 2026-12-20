@@ -1,5 +1,10 @@
 import type { TrustedChannel } from "./types";
 
+/**
+ * Canais permitidos na varredura: somente perfis voltados ao público infantil
+ * (educativo, lúdico, didático, música infantil, ciência para crianças, etc.).
+ * Não buscamos o feed aberto /shorts do YouTube.
+ */
 export const TRUSTED_CHANNELS: TrustedChannel[] = [
   {
     id: "UCkup3lAYe6aCRyIIHQbIZWg",
@@ -73,6 +78,33 @@ export const TRUSTED_CHANNELS: TrustedChannel[] = [
     focus: ["ciencias", "natureza"],
     notes: "Perguntas de ciência com explicação simples.",
   },
+  {
+    id: "UCs125V_JnMSSBG9U4rY9-aQ",
+    name: "Galinha Pintadinha",
+    handle: "@galinhapintadinha",
+    language: "pt",
+    ages: ["2-4", "4-6"],
+    focus: ["musica", "letras", "aprender"],
+    notes: "Música e linguagem para primeira infância no Brasil.",
+  },
+  {
+    id: "UCxlwpuj2EaWl2AfWC1oWgsw",
+    name: "Peekaboo Kidz — Dr. Binocs",
+    handle: "@DrBinocs",
+    language: "en",
+    ages: ["4-6", "6-9", "9-12"],
+    focus: ["ciencias", "natureza", "aprender"],
+    notes: "Ciência e curiosidades com linguagem didática.",
+  },
+  {
+    id: "UCbCmjCuTUZos6Inko4u57UQ",
+    name: "CoComelon",
+    handle: "@CoComelon",
+    language: "en",
+    ages: ["2-4", "4-6"],
+    focus: ["musica", "rotina", "numeros", "letras"],
+    notes: "Canções e rotina para bebês e pré-escola; shorts puramente virais vão para revisão.",
+  },
 ];
 
 export const CHANNEL_BY_ID = new Map(TRUSTED_CHANNELS.map((c) => [c.id, c]));
@@ -86,7 +118,14 @@ const CHANNEL_ALIASES: Record<string, string[]> = {
   "UCLsooMJoIpl_7ux2jvdPB-Q": ["super simple"],
   UCoookXUzPciGrEZEXmh4Jjg: ["sesame street"],
   UCRFIPG2u1DxKLNuE3y2SjHA: ["scishow kids"],
+  "UCs125V_JnMSSBG9U4rY9-aQ": ["galinha pintadinha"],
+  UCxlwpuj2EaWl2AfWC1oWgsw: ["dr. binocs", "dr binocs", "peekaboo kidz"],
+  UCbCmjCuTUZos6Inko4u57UQ: ["cocomelon"],
 };
+
+export function listKidsEducationalChannels() {
+  return TRUSTED_CHANNELS;
+}
 
 export function matchTrustedChannel(name: string) {
   const needle = name.trim().toLowerCase();

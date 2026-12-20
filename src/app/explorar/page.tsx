@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { VideoCard, type FeedVideo } from "@/components/VideoCard";
 import { CATEGORY_LABELS } from "@/lib/classifier";
+import { fetchFeedJson } from "@/lib/feedApi";
+import { mixShortsByChannel } from "@/lib/reelMix";
 import type { CategoryId } from "@/lib/types";
 
 const BLOCKS: { id: CategoryId; color: string; blurb: string }[] = [
@@ -24,9 +26,9 @@ export default function ExplorePage() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/feed?category=${active}`)
-      .then((res) => res.json())
-      .then((data) => setVideos(data.videos || []))
+    fetchFeedJson<{ videos?: FeedVideo[] }>(`/api/feed?category=${active}`)
+      .then((data) => setVideos(mixShortsByChannel(data.videos || [])))
+      .catch(() => setVideos([]))
       .finally(() => setLoading(false));
   }, [active]);
 
@@ -37,8 +39,10 @@ export default function ExplorePage() {
         {BLOCKS.map((block) => (
           <button
             key={block.id}
+            type="button"
             onClick={() => setActive(block.id)}
-            className={`kid-card p-4 text-left text-ink ${
+            aria-pressed={active === block.id}
+            className={`kid-card min-h-[var(--touch-min)] p-4 text-left text-ink touch-manipulation ${
               active === block.id ? `${block.color} ring-4 ring-ink/15` : "bg-white"
             }`}
           >

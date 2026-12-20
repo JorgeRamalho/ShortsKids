@@ -1,4 +1,5 @@
 ﻿import { shortsPlaylistId, TRUSTED_CHANNELS } from "./channels";
+import { passesKidsShortDiscoveryGate } from "./kidsEducationalScope";
 
 export interface DiscoveredVideo {
   id: string;
@@ -178,7 +179,7 @@ export async function fetchChannelShortsApi(channelId: string): Promise<Discover
   }>("playlistItems", {
     part: "snippet",
     playlistId,
-    maxResults: "15",
+    maxResults: "25",
   });
 
   const videos: DiscoveredVideo[] = [];
@@ -226,10 +227,18 @@ export async function discoverAllowlistedShorts(): Promise<{
   }
 
   const unique = new Map(videos.map((video) => [video.id, video]));
-  const list = [...unique.values()];
+  const merged = [...unique.values()];
+  const enriched = useApi ? merged : await enrichWithApi(merged);
+  const scoped = enriched.filter(passesKidsShortDiscoveryGate);
+  const skipped = enriched.length - scoped.length;
+  if (skipped > 0) {
+    errors.push(
+      `${skipped} item(ns) ignorado(s): fora da lista de canais infantis ou não são Shorts curtos.`,
+    );
+  }
   return {
     mode: useApi ? "api" : "rss",
-    videos: useApi ? list : await enrichWithApi(list),
+    videos: scoped,
     errors,
   };
 }

@@ -2,7 +2,7 @@
 
 :root {
   --ink: #243047;
-  --muted: #5b6780;
+  --muted: #4d5a73;
   --paper: #fff8ec;
   --card: #ffffff;
   --sun: #ffbf3c;
@@ -11,6 +11,11 @@
   --sky: #4ea8ff;
   --grape: #8b7cff;
   --leaf: #5fbf6b;
+  --focus: var(--sky);
+  --touch-min: 2.75rem;
+  --radius-card: 28px;
+  --shadow-card: 0 10px 0 #24304712;
+  --ease-tap: 0.12s ease;
 }
 
 @theme inline {
@@ -65,11 +70,170 @@ select {
   font: inherit;
 }
 
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  transform: translateY(-140%);
+  border-radius: 999px;
+  padding: 0.65rem 1.1rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  transition: transform var(--ease-tap);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 .kid-card {
   background: var(--card);
   border: 3px solid #24304714;
-  border-radius: 28px;
-  box-shadow: 0 10px 0 #24304712;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.btn-primary {
+  display: inline-flex;
+  min-height: var(--touch-min);
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: #fff;
+  background: var(--coral);
+  box-shadow: 0 6px 0 rgb(36 48 71 / 22%);
+  transition:
+    transform var(--ease-tap),
+    box-shadow var(--ease-tap);
+}
+
+.btn-primary:hover {
+  transform: translateY(2px);
+  box-shadow: 0 4px 0 rgb(36 48 71 / 22%);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  min-height: var(--touch-min);
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.65rem 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--sun);
+  box-shadow: 0 6px 0 var(--ink);
+  transition:
+    transform var(--ease-tap),
+    box-shadow var(--ease-tap);
+}
+
+.btn-secondary:hover {
+  transform: translateY(2px);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.field-input {
+  width: 100%;
+  min-height: var(--touch-min);
+  border: 2px solid rgb(36 48 71 / 12%);
+  border-radius: 1.25rem;
+  padding: 0.65rem 1rem;
+  background: #fff;
+}
+
+.field-label {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.chip {
+  flex-shrink: 0;
+  min-height: var(--touch-min);
+  white-space: nowrap;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  touch-action: manipulation;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background var(--ease-tap),
+    color var(--ease-tap),
+    border-color var(--ease-tap);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.chip-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  scroll-padding-inline: 0.5rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.card-hit {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  transition: transform var(--ease-tap);
+}
+
+.card-hit:hover {
+  transform: translateY(-2px);
+}
+
+.card-hit:focus-visible {
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .blob {
+    filter: none;
+  }
+
+  .card-hit:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: none;
+  }
 }
 
 .blob {
@@ -224,6 +388,7 @@ select {
 .shorts-reel-back {
   pointer-events: auto;
   display: inline-flex;
+  min-height: var(--touch-min);
   align-items: center;
   gap: 0.4rem;
   border: 2px solid rgb(255 255 255 / 38%);
@@ -235,6 +400,11 @@ select {
   background: rgb(255 255 255 / 22%);
   backdrop-filter: blur(10px);
   box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+}
+
+.shorts-reel-back:focus-visible {
+  outline-color: #fff;
+  outline-offset: 3px;
 }
 
 .shorts-reel-back-arrow {
@@ -272,7 +442,10 @@ select {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.2rem;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
   border: 0;
   padding: 0;
   color: #fff;

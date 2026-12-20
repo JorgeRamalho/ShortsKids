@@ -83,12 +83,17 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`mx-auto flex w-full flex-col ${
+      className={`relative mx-auto flex w-full flex-col ${
         watchPage
           ? "assistir-shell shorts-immersive h-dvh max-h-dvh min-h-0 max-w-none overflow-hidden px-0 pb-0 pt-0"
-          : "min-h-screen max-w-6xl px-4 pb-[5.75rem] pt-4 sm:px-6 md:pb-8"
+          : "min-h-screen max-w-6xl px-4 pb-[max(5.75rem,env(safe-area-inset-bottom)+4.5rem)] pt-4 sm:px-6 md:pb-8"
       }`}
     >
+      {!watchPage ? (
+        <a href="#main-content" className="skip-link">
+          Ir para o conteúdo
+        </a>
+      ) : null}
       {!watchPage ? (
       <header className="mb-6 flex shrink-0 items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-3">
@@ -111,7 +116,11 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
       ) : null}
-      <main className={watchPage ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "flex-1"}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={watchPage ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "flex-1 outline-none"}
+      >
         {children}
       </main>
       {!watchPage ? (

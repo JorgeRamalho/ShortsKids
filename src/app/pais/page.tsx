@@ -116,22 +116,36 @@ export default function ParentPage() {
           Esta porta existe para a criança não mudar a curadoria. PIN inicial: <strong>2468</strong>.
           Troque depois do primeiro acesso.
         </p>
-        <label className="mt-4 block text-sm font-bold">PIN</label>
+        <label className="field-label" htmlFor="parent-pin">
+          PIN
+        </label>
         <input
+          id="parent-pin"
+          name="parent-pin"
           value={pin}
           onChange={(event) => setPin(event.target.value)}
           inputMode="numeric"
-          className="mt-1 w-full rounded-2xl border-2 border-black/10 px-4 py-3"
+          autoComplete="off"
+          className="field-input mt-1"
         />
-        <label className="mt-4 block text-sm font-bold">Novo PIN (opcional)</label>
+        <label className="field-label" htmlFor="parent-next-pin">
+          Novo PIN (opcional)
+        </label>
         <input
+          id="parent-next-pin"
+          name="parent-next-pin"
           value={nextPin}
           onChange={(event) => setNextPin(event.target.value)}
           inputMode="numeric"
-          className="mt-1 w-full rounded-2xl border-2 border-black/10 px-4 py-3"
+          autoComplete="off"
+          className="field-input mt-1"
         />
-        {error ? <p className="mt-3 text-coral">{error}</p> : null}
-        <button onClick={unlock} className="mt-5 w-full rounded-full bg-ink py-3 font-extrabold text-white">
+        {error ? (
+          <p className="mt-3 font-bold text-coral" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button type="button" onClick={unlock} className="btn-primary mt-5 w-full">
           Entrar
         </button>
       </div>
@@ -183,8 +197,10 @@ export default function ParentPage() {
       <section className="kid-card space-y-3 p-5">
         <h2 className="display text-2xl">Varredura</h2>
         <p className="text-muted">
-          Busca os Shorts mais recentes dos canais confiáveis por RSS público
-          {stats?.apiEnabled ? " e enriquece com a YouTube Data API." : ". Sem chave da API, duração e Made for Kids ficam de fora."}
+          Varre só canais infantis especializados (educativo, lúdico, didático) e apenas Shorts — não o feed
+          aberto do YouTube. Usa RSS público
+          {stats?.apiEnabled ? " e enriquece com a YouTube Data API." : ". Sem chave da API, duração e Made for Kids ficam de fora."}{" "}
+          Shorts de jogos, memes ou vlogs viram revisão ou recusa automática.
         </p>
         <button onClick={scan} className="rounded-full bg-mint px-5 py-3 font-extrabold">
           Varrer agora

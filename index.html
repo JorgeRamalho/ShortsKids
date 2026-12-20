@@ -17,7 +17,10 @@
     <style>
       :root {
         --ink: #243047;
-        --muted: #5b6780;
+        --muted: #4d5a73;
+        --leaf: #5fbf6b;
+        --focus: #4ea8ff;
+        --touch-min: 2.75rem;
         --paper: #fff8ec;
         --card: #ffffff;
         --sun: #ffbf3c;
@@ -55,7 +58,7 @@
       .wrap {
         max-width: 32rem;
         margin: 0 auto;
-        padding: 2.5rem 1.25rem 3rem;
+        padding: max(2.5rem, env(safe-area-inset-top)) 1.25rem max(3rem, env(safe-area-inset-bottom));
         text-align: center;
       }
 
@@ -88,6 +91,7 @@
         display: inline-block;
         width: 100%;
         max-width: 18rem;
+        min-height: var(--touch-min);
         padding: 0.9rem 1.25rem;
         border: 3px solid var(--ink);
         border-radius: 999px;
@@ -106,8 +110,18 @@
       }
 
       .btn:focus-visible {
-        outline: 3px solid var(--sky);
+        outline: 3px solid var(--focus);
         outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn {
+          transition: none;
+        }
+        .btn:hover {
+          transform: none;
+          box-shadow: 0 6px 0 var(--ink);
+        }
       }
 
       .status {
@@ -123,6 +137,10 @@
 
       .status--wait {
         color: var(--muted);
+      }
+
+      .status--err {
+        color: #c43d3d;
       }
 
       .steps {
@@ -214,9 +232,10 @@
           setStatus("Redirecionando para o app…", true);
         }
 
-        function setStatus(text, ok) {
+        function setStatus(text, ok, isError) {
           statusEl.textContent = text;
-          statusEl.className = "status " + (ok ? "status--ok" : "status--wait");
+          statusEl.className =
+            "status " + (ok ? "status--ok" : isError ? "status--err" : "status--wait");
         }
 
         function go() {
@@ -227,10 +246,10 @@
           fetch(APP_ORIGIN + "/api/stats")
             .then(function (r) {
               if (r.ok) setTimeout(go, 400);
-              else setStatus("Não foi possível abrir o app. Tente recarregar a página.", false);
+              else setStatus("Não foi possível abrir o app. Tente recarregar a página.", false, true);
             })
             .catch(function () {
-              setStatus("Não foi possível abrir o app. Tente recarregar a página.", false);
+              setStatus("Não foi possível abrir o app. Tente recarregar a página.", false, true);
             });
           return;
         }

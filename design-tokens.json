@@ -1,0 +1,78 @@
+{
+  "$schema": "./design-tokens.schema.json",
+  "meta": {
+    "name": "ShortsKids Design System",
+    "version": "1.0.0",
+    "sourceOfTruth": "src/app/globals.css",
+    "locale": "pt-BR"
+  },
+  "color": {
+    "ink": { "value": "#243047", "usage": "Texto principal, bordas fortes" },
+    "muted": { "value": "#4d5a73", "usage": "Texto secundário (contraste em paper)" },
+    "paper": { "value": "#fff8ec", "usage": "Fundo da aplicação" },
+    "card": { "value": "#ffffff", "usage": "Superfícies de cartão" },
+    "sun": { "value": "#ffbf3c", "usage": "Destaque quente, botão secundário" },
+    "coral": { "value": "#ff6b6b", "usage": "CTA primário, acentos" },
+    "mint": { "value": "#3ecfbf", "usage": "Tags, sucesso leve" },
+    "sky": { "value": "#4ea8ff", "usage": "Foco, placeholders" },
+    "grape": { "value": "#8b7cff", "usage": "Categorias (ciências)" },
+    "leaf": { "value": "#5fbf6b", "usage": "Categorias (natureza)" },
+    "focus": { "value": "{color.sky}", "usage": "Anel :focus-visible" },
+    "reelCanvas": { "value": "#0b0e14", "usage": "Fundo imersivo /assistir" },
+    "statusOk": { "value": "#2a8f4a", "usage": "index.html — servidor ativo" },
+    "statusErr": { "value": "#c43d3d", "usage": "index.html — erro" }
+  },
+  "typography": {
+    "fontFamily": {
+      "sans": { "value": "Nunito, Trebuchet MS, sans-serif", "cssVar": "--font-nunito" },
+      "display": { "value": "Fredoka, Nunito, sans-serif", "cssVar": "--font-fredoka" }
+    },
+    "roles": {
+      "displayHero": { "size": "clamp(2rem, 8vw, 2.75rem)", "weight": 700 },
+      "pageTitle": { "size": "2.25rem", "weight": 700, "class": "display text-4xl" },
+      "body": { "size": "1rem", "weight": 400 },
+      "bodyLarge": { "size": "1.125rem", "weight": 400 },
+      "label": { "size": "0.9rem", "weight": 800 },
+      "chip": { "size": "0.9rem", "weight": 800 }
+    }
+  },
+  "spacing": {
+    "touchMin": { "value": "2.75rem", "cssVar": "--touch-min", "usage": "Alvo mínimo WCAG / infantil" },
+    "pagePaddingX": { "value": "1rem", "sm": "1.5rem" },
+    "pagePaddingBottomMobile": { "value": "max(5.75rem, env(safe-area-inset-bottom) + 4.5rem)" },
+    "cardPadding": { "value": "1.5rem", "sm": "2rem" }
+  },
+  "radius": {
+    "card": { "value": "28px", "cssVar": "--radius-card" },
+    "pill": { "value": "999px" },
+    "input": { "value": "1.25rem" },
+    "reelPlayer": { "value": "1.15rem", "breakpoint": "md" }
+  },
+  "elevation": {
+    "card": { "value": "0 10px 0 #24304712", "cssVar": "--shadow-card" },
+    "btnPrimary": { "value": "0 6px 0 rgb(36 48 71 / 22%)" },
+    "btnSecondary": { "value": "0 6px 0 var(--ink)" }
+  },
+  "motion": {
+    "easeTap": { "value": "0.12s ease", "cssVar": "--ease-tap" },
+    "reducedMotion": { "query": "prefers-reduced-motion: reduce", "behavior": "transições e animações desligadas" }
+  },
+  "layout": {
+    "maxContent": { "value": "72rem", "class": "max-w-6xl" },
+    "breakpointMd": { "value": "768px", "usage": "Nav inferior → header" },
+    "breakpointLg": { "value": "1024px", "usage": "Grid assistir desktop" }
+  },
+  "components": {
+    "kidCard": { "class": "kid-card" },
+    "btnPrimary": { "class": "btn-primary" },
+    "btnSecondary": { "class": "btn-secondary" },
+    "chip": { "class": "chip", "pressedAttr": "aria-pressed" },
+    "chipRow": { "class": "chip-row" },
+    "fieldInput": { "class": "field-input" },
+    "fieldLabel": { "class": "field-label" },
+    "cardHit": { "class": "card-hit" },
+    "skipLink": { "class": "skip-link" },
+    "shortsReelShell": { "testId": "shorts-reel-shell" },
+    "homeHero": { "testId": "home-hero" }
+  }
+}

@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+# Mantém baselines em e2e/visual-baselines/
 
 # next.js
 /.next/

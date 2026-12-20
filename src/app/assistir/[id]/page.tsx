@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ShortsReel, type ReelVideo } from "@/components/ShortsReel";
+import { fetchFeedJson } from "@/lib/feedApi";
+import { mixShortsByChannel } from "@/lib/reelMix";
 
 function WatchPageContent() {
   const params = useParams<{ id: string }>();
@@ -13,44 +15,53 @@ function WatchPageContent() {
   const [videos, setVideos] = useState<ReelVideo[]>([]);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
-  const videosRef = useRef<ReelVideo[]>([]);
-  const playlistCategoryRef = useRef<string>("");
-
-  videosRef.current = videos;
+  const loadedForRef = useRef<string>("");
 
   useEffect(() => {
     const categoryKey = category ?? "";
-    const list = videosRef.current;
-    const alreadyHave =
-      list.length > 0 &&
-      list.some((item) => item.id === params.id) &&
-      playlistCategoryRef.current === categoryKey;
-    if (alreadyHave) {
+    const sessionKey = `${params.id}|${categoryKey}`;
+    if (loadedForRef.current === sessionKey) {
       setReady(true);
       return;
     }
 
     let cancelled = false;
     setReady(false);
-  setError("");
+    setError("");
     const query = category ? `?category=${encodeURIComponent(category)}` : "";
-    fetch(`/api/videos/${params.id}${query}`)
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Short indisponível");
-        if (cancelled) return;
-        playlistCategoryRef.current = categoryKey;
-        setVideos(data.playlistVideos || []);
-      })
-      .catch((err: Error) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setReady(true);
-      });
+
+    const load = () => {
+      fetchFeedJson<{
+        error?: string;
+        playlistVideos?: ReelVideo[];
+      }>(`/api/videos/${params.id}${query}`)
+        .then((data) => {
+          if (cancelled) return;
+          if (data.error) throw new Error(data.error);
+          loadedForRef.current = sessionKey;
+          setVideos(mixShortsByChannel(data.playlistVideos || [], params.id));
+        })
+        .catch((err: Error) => {
+          if (!cancelled) setError(err.message);
+        })
+        .finally(() => {
+          if (!cancelled) setReady(true);
+        });
+    };
+
+    load();
+
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        loadedForRef.current = "";
+        load();
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
 
     return () => {
       cancelled = true;
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, [params.id, category]);
 

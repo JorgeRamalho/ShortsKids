@@ -21,7 +21,8 @@ export type ExclusionId =
   | "publicidade"
   | "clickbait"
   | "drogas"
-  | "nao_short";
+  | "nao_short"
+  | "entretenimento_generico";
 
 export type AgeBand = "2-4" | "4-6" | "6-9" | "9-12";
 

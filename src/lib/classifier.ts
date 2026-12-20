@@ -69,6 +69,15 @@ const CLICKBAIT = [
   /\b(you won't believe|gone wrong|1000% insane)\b/i,
 ];
 
+/** Fora do perfil educativo/lúdico/didático — mesmo em canal infantil conhecido. */
+const NON_EDUCATIONAL_ENTERTAINMENT = [
+  /\b(minecraft|roblox|fortnite|gameplay|gamer|video ?game|let'?s play)\b/i,
+  /\b(prank|pegadinha|trollagem|meme viral|tiktok trend|dance challenge)\b/i,
+  /\b(challenge viral|influencer|vlog\b|rotina da influencer)\b/i,
+  /\b(asmr|mukbang|react\b|rea[cç][aã]o a)\b/i,
+  /\b(filme completo|epis[oó]dio completo|full episode|watch now free)\b/i,
+];
+
 const POSITIVE: { tag: string; category: CategoryId; patterns: RegExp[] }[] = [
   {
     tag: "números e contagem",
@@ -137,7 +146,16 @@ const POSITIVE: { tag: string; category: CategoryId; patterns: RegExp[] }[] = [
     tag: "aprendizado geral",
     category: "aprender",
     patterns: [
-      /\b(aprenda|learn|educa|kids learning|para crian[cç]as|for kids)\b/i,
+      /\b(aprenda|learn|educa|educativo|did[aá]tic|kids learning|para crian[cç]as|for kids)\b/i,
+      /\b(conhecimento|curiosidade|explica|ensina|teaching|school|escola)\b/i,
+    ],
+  },
+  {
+    tag: "lúdico e brincadeira com sentido",
+    category: "aprender",
+    patterns: [
+      /\b(l[uú]dic|brincar|playful|jogo educativo|quiz|adivinha|charada)\b/i,
+      /\b(brincadeira|finger family|pretend play|faz de conta)\b/i,
     ],
   },
 ];
@@ -187,6 +205,13 @@ export function classifyVideo(input: ClassificationInput): ClassificationResult 
   if (matchAny(title, CLICKBAIT)) {
     exclusions.push("clickbait");
     reasons.push("Título com isca de atenção inadequada para curadoria infantil.");
+  }
+
+  if (matchAny(full, NON_EDUCATIONAL_ENTERTAINMENT)) {
+    exclusions.push("entretenimento_generico");
+    reasons.push(
+      "Parece entretenimento genérico (jogo, meme, vlog, reação) e não conteúdo educativo ou lúdico-didático.",
+    );
   }
 
   const titleLooksLikeAd = matchAny(title, TITLE_ADS);
@@ -240,6 +265,9 @@ export function classifyVideo(input: ClassificationInput): ClassificationResult 
     decision = "rejected";
   } else if (exclusions.includes("publicidade") || exclusions.includes("clickbait")) {
     decision = trusted ? "review" : "rejected";
+  } else if (exclusions.includes("entretenimento_generico")) {
+    decision = trusted ? "review" : "rejected";
+    reasons.push("Canal infantil, mas o tema deste Short não parece educativo ou didático.");
   } else if (!trusted) {
     decision = "review";
     reasons.push("Conteúdo de canal desconhecido nunca entra sozinho no feed da criança.");
@@ -247,8 +275,10 @@ export function classifyVideo(input: ClassificationInput): ClassificationResult 
     decision = "review";
   } else {
     decision = "approved";
-    if (!positives.length) {
-      reasons.push("Canal confiável e nenhum sinal de risco no texto. Mesmo assim, o responsável pode recusar.");
+    if (!positives.length && trusted) {
+      reasons.push(
+        "Canal infantil educativo da lista; poucos sinais no título, mas sem risco no texto.",
+      );
     }
   }
 
@@ -291,4 +321,5 @@ export const EXCLUSION_LABELS: Record<ExclusionId, string> = {
   clickbait: "Isca de atenção",
   drogas: "Drogas",
   nao_short: "Não é Short",
+  entretenimento_generico: "Entretenimento genérico",
 };

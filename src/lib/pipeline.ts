@@ -1,4 +1,5 @@
 import { matchTrustedChannel } from "./channels";
+import { isAllowlistedKidsChannel } from "./kidsEducationalScope";
 import { analyzeUrl, discoverAllowlistedShorts } from "./youtube";
 import { readStore, toRecord, updateStore } from "./store";
 import type { Decision, ScanLog, VideoRecord } from "./types";
@@ -28,6 +29,10 @@ export async function runScan(): Promise<ScanLog> {
 
 export async function analyzeAndStore(url: string): Promise<VideoRecord> {
   const discovered = await analyzeUrl(url);
+  if (discovered.channelId && !isAllowlistedKidsChannel(discovered.channelId)) {
+    const byName = matchTrustedChannel(discovered.channel);
+    if (byName) discovered.channelId = byName.id;
+  }
   let saved: VideoRecord | undefined;
   await updateStore((current) => {
     const previous = current.videos.find((video) => video.id === discovered.id);

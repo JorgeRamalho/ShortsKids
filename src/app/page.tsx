@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { VideoCard, type FeedVideo } from "@/components/VideoCard";
 import { CATEGORY_LABELS } from "@/lib/classifier";
+import { fetchFeedJson } from "@/lib/feedApi";
+import { mixShortsByChannel } from "@/lib/reelMix";
 import type { CategoryId } from "@/lib/types";
 
 const CATEGORIES: Array<CategoryId | "todos"> = [
@@ -24,23 +26,45 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     const query = category === "todos" ? "" : `?category=${category}`;
-    setLoading(true);
-    fetch(`/api/feed${query}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("feed");
-        return res.json();
-      })
-      .then((data) => setVideos(data.videos || []))
-      .catch(() => setVideos([]))
-      .finally(() => setLoading(false));
+
+    const load = () => {
+      setLoading(true);
+      fetchFeedJson<{ videos?: FeedVideo[] }>(`/api/feed${query}`)
+        .then((data) => {
+          if (cancelled) return;
+          setVideos(mixShortsByChannel(data.videos || []));
+        })
+        .catch(() => {
+          if (!cancelled) setVideos([]);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    };
+
+    load();
+
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) load();
+    };
+    window.addEventListener("pageshow", onPageShow);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, [category]);
 
   const featured = useMemo(() => videos[0], [videos]);
 
   return (
     <div className="space-y-8">
-      <section className="kid-card relative overflow-hidden p-6 sm:p-8">
+      <section
+        data-testid="home-hero"
+        className="kid-card relative overflow-hidden p-6 sm:p-8"
+      >
         <div className="blob -left-8 -top-10 h-32 w-32 bg-sun" />
         <div className="blob -right-6 bottom-0 h-28 w-28 bg-mint" />
         <p className="text-sm font-extrabold uppercase tracking-wide text-coral">Feed protegido</p>
@@ -56,30 +80,38 @@ export default function HomePage() {
             href={`/assistir/${featured.id}${
               category !== "todos" ? `?category=${encodeURIComponent(category)}` : ""
             }`}
-            className="mt-6 inline-flex rounded-full bg-coral px-6 py-3 text-lg font-extrabold text-white"
+            className="btn-primary mt-6 text-lg"
           >
             Começar a assistir
           </Link>
         ) : null}
       </section>
 
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {CATEGORIES.map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setCategory(item)}
-            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-extrabold touch-manipulation ${
-              category === item ? "bg-ink text-white" : "bg-white"
-            }`}
-          >
-            {item === "todos" ? "Todos" : CATEGORY_LABELS[item]}
-          </button>
-        ))}
+      <div
+        className="chip-row"
+        role="group"
+        aria-label="Filtrar por categoria"
+      >
+        {CATEGORIES.map((item) => {
+          const label = item === "todos" ? "Todos" : CATEGORY_LABELS[item];
+          return (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setCategory(item)}
+              className="chip"
+              aria-pressed={category === item}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {loading ? (
-        <p className="text-muted">Preparando os Shorts...</p>
+        <p className="text-muted" role="status" aria-live="polite">
+          Preparando os Shorts...
+        </p>
       ) : videos.length === 0 ? (
         <div className="kid-card p-8">
           <h2 className="display text-2xl">Nenhum Short aprovado nesta categoria.</h2>
