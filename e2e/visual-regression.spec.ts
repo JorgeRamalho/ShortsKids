@@ -14,18 +14,15 @@ test.describe("Regressão visual", () => {
     test.skip(testInfo.project.name !== "desktop-chrome", "Baselines em desktop fixo");
   });
 
-  test("hero da home", async ({ page }) => {
+  test("feed da home", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const hero = page.getByTestId("home-hero");
-    await expect(hero.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+    const feed = page.getByTestId("home-feed");
+    await expect(feed).toBeVisible({ timeout: 15_000 });
 
-    await expect(hero).toHaveScreenshot("home-hero.png", {
+    await expect(feed).toHaveScreenshot("home-feed.png", {
       maxDiffPixelRatio: 0.03,
-      mask: [
-        hero.getByRole("link", { name: /começar a assistir/i }),
-        page.locator(".blob"),
-      ],
+      mask: [feed.locator("img")],
     });
   });
 

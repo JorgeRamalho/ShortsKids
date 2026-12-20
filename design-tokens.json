@@ -73,6 +73,6 @@
     "cardHit": { "class": "card-hit" },
     "skipLink": { "class": "skip-link" },
     "shortsReelShell": { "testId": "shorts-reel-shell" },
-    "homeHero": { "testId": "home-hero" }
+    "homeFeed": { "testId": "home-feed" }
   }
 }
