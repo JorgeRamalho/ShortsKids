@@ -24,6 +24,9 @@ function embedSrc(id: string, active: boolean) {
   });
   if (active) {
     params.set("autoplay", "1");
+    // No iframe, loop exige playlist com o mesmo id do vídeo.
+    params.set("loop", "1");
+    params.set("playlist", id);
   }
   return `https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`;
 }
@@ -41,15 +44,24 @@ export function ShortsReel({
   const slideRefs = useRef<Map<string, HTMLElement>>(new Map());
   const [activeId, setActiveId] = useState(initialId);
   const activeIdRef = useRef(activeId);
+  const activeIndexRef = useRef(0);
+  const stepLockRef = useRef(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const gestureLayerRef = useRef<HTMLDivElement>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const videosRef = useRef(videos);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [likes, setLikes] = useState<string[]>([]);
 
+  videosRef.current = videos;
   activeIdRef.current = activeId;
 
   const activeIndex = useMemo(
     () => Math.max(0, videos.findIndex((item) => item.id === activeId)),
     [videos, activeId],
   );
+
+  activeIndexRef.current = activeIndex;
 
   useEffect(() => {
     void loadFavorites().then(({ ids }) => setFavorites(ids));
@@ -60,50 +72,189 @@ export function ShortsReel({
     setActiveId(initialId);
   }, [initialId]);
 
-  useEffect(() => {
+  const scrollToIndex = useCallback((index: number, behavior: ScrollBehavior = "auto") => {
     const scroller = scrollerRef.current;
-    if (!scroller) return;
+    if (!scroller) return false;
+    const list = videosRef.current;
+    const byId = list[index] ? slideRefs.current.get(list[index]!.id) : undefined;
+    const slide =
+      byId ??
+      (scroller.querySelectorAll(".shorts-reel-slide")[index] as HTMLElement | undefined);
+    if (!slide) return false;
+    scroller.scrollTo({ top: slide.offsetTop, behavior });
+    return true;
+  }, []);
 
-    const scrollToInitial = () => {
-      const slide = slideRefs.current.get(initialId);
-      if (!slide) return;
-      scroller.scrollTop = slide.offsetTop;
-    };
-
-    scrollToInitial();
-    const raf = requestAnimationFrame(() => {
-      requestAnimationFrame(scrollToInitial);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [videos, initialId]);
+  const scrollToVideoId = useCallback(
+    (id: string, behavior: ScrollBehavior = "auto") => {
+      const index = videosRef.current.findIndex((item) => item.id === id);
+      if (index < 0) return;
+      scrollToIndex(index, behavior);
+    },
+    [scrollToIndex],
+  );
 
   const commitActive = useCallback(
     (id: string) => {
+      if (id === activeIdRef.current) return;
+      activeIdRef.current = id;
       setActiveId(id);
       onActiveIdChange(id);
     },
     [onActiveIdChange],
   );
 
+  const goToIndex = useCallback(
+    (index: number, behavior: ScrollBehavior = "smooth") => {
+      const list = videosRef.current;
+      if (index < 0 || index >= list.length) return false;
+      const video = list[index]!;
+      if (!scrollToIndex(index, behavior)) return false;
+      commitActive(video.id);
+      return true;
+    },
+    [commitActive, scrollToIndex],
+  );
+
+  const syncActiveFromScroll = useCallback(() => {
+    if (stepLockRef.current) return;
+    const scroller = scrollerRef.current;
+    const list = videosRef.current;
+    if (!scroller || list.length === 0) return;
+
+    const scrollTop = scroller.scrollTop;
+    let bestIndex = 0;
+    let bestDistance = Number.POSITIVE_INFINITY;
+
+    list.forEach((video, index) => {
+      const slide = slideRefs.current.get(video.id);
+      if (!slide) return;
+      const distance = Math.abs(slide.offsetTop - scrollTop);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = index;
+      }
+    });
+
+    const id = list[bestIndex]?.id;
+    if (id) commitActive(id);
+  }, [commitActive]);
+
+  const stepReel = useCallback(
+    (direction: 1 | -1) => {
+      if (stepLockRef.current) return;
+      const nextIndex = activeIndexRef.current + direction;
+      if (!goToIndex(nextIndex, "auto")) return;
+      stepLockRef.current = true;
+      window.setTimeout(() => {
+        stepLockRef.current = false;
+        syncActiveFromScroll();
+      }, 120);
+    },
+    [goToIndex, syncActiveFromScroll],
+  );
+
   useEffect(() => {
-    const root = scrollerRef.current;
-    if (!root || videos.length === 0) return;
+    setActiveId(initialId);
+    activeIdRef.current = initialId;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.55)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        const top = visible[0]?.target as HTMLElement | undefined;
-        const id = top?.dataset.videoId;
-        if (id && id !== activeIdRef.current) commitActive(id);
-      },
-      { root, threshold: [0.55, 0.72, 0.9] },
-    );
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
 
-    slideRefs.current.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [videos, commitActive]);
+    const scrollToInitial = () => scrollToVideoId(initialId, "auto");
+    scrollToInitial();
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(scrollToInitial);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [videos, initialId, scrollToVideoId]);
+
+  useEffect(() => {
+    const shell = wrapRef.current;
+    const scroller = scrollerRef.current;
+    if (!shell || !scroller) return;
+
+    const eventInsideShell = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return false;
+      return shell.contains(target);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!eventInsideShell(event)) return;
+      if (event.ctrlKey) return;
+      if (Math.abs(event.deltaY) < 8) return;
+      event.preventDefault();
+      // Roda para baixo → próximo; para cima → Short anterior (estilo YouTube).
+      stepReel(event.deltaY > 0 ? 1 : -1);
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (!eventInsideShell(event)) return;
+      touchStartYRef.current = event.changedTouches[0]?.clientY ?? null;
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!eventInsideShell(event)) return;
+      const startY = touchStartYRef.current;
+      touchStartYRef.current = null;
+      if (startY === null) return;
+      const endY = event.changedTouches[0]?.clientY;
+      if (endY === undefined) return;
+      const delta = startY - endY;
+      if (Math.abs(delta) < 40) return;
+      event.preventDefault();
+      // Dedo sobe → próximo Short; desce → anterior.
+      stepReel(delta > 0 ? 1 : -1);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        !shell.contains(active) &&
+        (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "PageDown") {
+        event.preventDefault();
+        stepReel(1);
+      } else if (event.key === "ArrowUp" || event.key === "PageUp") {
+        event.preventDefault();
+        stepReel(-1);
+      }
+    };
+
+    document.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    shell.addEventListener("touchstart", onTouchStart, { passive: true });
+    shell.addEventListener("touchend", onTouchEnd, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("wheel", onWheel, { capture: true });
+      shell.removeEventListener("touchstart", onTouchStart);
+      shell.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [stepReel]);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => syncActiveFromScroll(), 90);
+    };
+
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      if (scrollTimer) clearTimeout(scrollTimer);
+    };
+  }, [videos, syncActiveFromScroll]);
 
   const mountIframe = (index: number) => Math.abs(index - activeIndex) <= 1;
   const activeVideo = videos[activeIndex];
@@ -111,7 +262,7 @@ export function ShortsReel({
   const saved = activeVideo ? favorites.includes(activeVideo.id) : false;
 
   return (
-    <div className="shorts-reel-wrap" data-testid="shorts-reel-shell">
+    <div ref={wrapRef} className="shorts-reel-wrap" data-testid="shorts-reel-shell">
       <header className="shorts-reel-chrome">
         <Link
           href="/"
@@ -188,6 +339,13 @@ export function ShortsReel({
                     className="shorts-reel-poster"
                   />
                 )}
+                {active ? (
+                  <div
+                    ref={active ? gestureLayerRef : undefined}
+                    className="shorts-reel-gesture-layer"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </div>
               <div className="shorts-reel-caption">
                 <p className="shorts-reel-channel">{video.channel}</p>

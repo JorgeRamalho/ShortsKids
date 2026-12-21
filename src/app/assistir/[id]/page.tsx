@@ -1,25 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ShortsReel, type ReelVideo } from "@/components/ShortsReel";
 import { fetchFeedJson } from "@/lib/feedApi";
-import { mixShortsByChannel } from "@/lib/reelMix";
 
 function WatchPageContent() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const category = searchParams.get("category") || undefined;
+  /** Vídeo com o qual a sessão do reel começou — a playlist não remonta ao trocar de Short no swipe. */
+  const [playlistEntryId, setPlaylistEntryId] = useState(() => params.id);
   const [videos, setVideos] = useState<ReelVideo[]>([]);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
   const loadedForRef = useRef<string>("");
 
   useEffect(() => {
+    setPlaylistEntryId(params.id);
+  }, [category]);
+
+  useEffect(() => {
     const categoryKey = category ?? "";
-    const sessionKey = `${params.id}|${categoryKey}`;
+    const sessionKey = `${playlistEntryId}|${categoryKey}`;
     if (loadedForRef.current === sessionKey) {
       setReady(true);
       return;
@@ -34,12 +38,12 @@ function WatchPageContent() {
       fetchFeedJson<{
         error?: string;
         playlistVideos?: ReelVideo[];
-      }>(`/api/videos/${params.id}${query}`)
+      }>(`/api/videos/${playlistEntryId}${query}`)
         .then((data) => {
           if (cancelled) return;
           if (data.error) throw new Error(data.error);
           loadedForRef.current = sessionKey;
-          setVideos(mixShortsByChannel(data.playlistVideos || [], params.id));
+          setVideos(data.playlistVideos || []);
         })
         .catch((err: Error) => {
           if (!cancelled) setError(err.message);
@@ -63,15 +67,19 @@ function WatchPageContent() {
       cancelled = true;
       window.removeEventListener("pageshow", onPageShow);
     };
-  }, [params.id, category]);
+  }, [playlistEntryId, category]);
 
   const onActiveIdChange = useCallback(
     (id: string) => {
-      if (id === params.id) return;
       const query = category ? `?category=${encodeURIComponent(category)}` : "";
-      router.replace(`/assistir/${id}${query}`, { scroll: false });
+      const path = `/assistir/${id}${query}`;
+      if (typeof window === "undefined") return;
+      const current = window.location.pathname + window.location.search;
+      if (current !== path) {
+        window.history.replaceState(window.history.state, "", path);
+      }
     },
-    [router, params.id, category],
+    [category],
   );
 
   if (error) {
@@ -95,7 +103,11 @@ function WatchPageContent() {
   }
 
   return (
-    <ShortsReel videos={videos} initialId={params.id} onActiveIdChange={onActiveIdChange} />
+    <ShortsReel
+      videos={videos}
+      initialId={playlistEntryId}
+      onActiveIdChange={onActiveIdChange}
+    />
   );
 }
 

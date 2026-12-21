@@ -1,5 +1,5 @@
 import { getApprovedFeed } from "@/lib/pipeline";
-import { mixShortsByChannel } from "@/lib/reelMix";
+import { mixSeedForVideos, mixShortsByChannel } from "@/lib/reelMix";
 import {
   FEED_SCAN_MIN_INTERVAL_MS,
   runScheduledScanIfDue,
@@ -14,7 +14,9 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const category = searchParams.get("category") || undefined;
   const approved = await getApprovedFeed(category);
-  const videos = mixShortsByChannel(approved).map(publicVideo);
+  const scope = category ?? "todos";
+  const seed = mixSeedForVideos(approved, scope);
+  const videos = mixShortsByChannel(approved, undefined, seed).map(publicVideo);
   return Response.json(
     { videos },
     {

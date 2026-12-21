@@ -1,5 +1,5 @@
 import { getApprovedFeed } from "@/lib/pipeline";
-import { mixShortsByChannel } from "@/lib/reelMix";
+import { mixSeedForVideos, mixShortsByChannel } from "@/lib/reelMix";
 import {
   FEED_SCAN_MIN_INTERVAL_MS,
   runScheduledScanIfDue,
@@ -27,7 +27,9 @@ export async function GET(
   if (!approved.some((item) => item.id === id)) {
     return Response.json({ error: "Short não disponível nesta lista." }, { status: 404 });
   }
-  const mixed = mixShortsByChannel(approved, id);
+  const scope = category ?? "todos";
+  const seed = mixSeedForVideos(approved, scope);
+  const mixed = mixShortsByChannel(approved, undefined, seed);
   const playlist = mixed.map((item) => item.id);
   const playlistVideos = mixed.map(publicVideo);
   return Response.json(

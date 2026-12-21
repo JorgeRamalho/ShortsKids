@@ -628,6 +628,15 @@ select {
   margin-inline: auto;
 }
 
+/* Captura roda/swipe sobre o iframe do YouTube (eventos não sobem do embed). */
+.shorts-reel-gesture-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  touch-action: none;
+  cursor: default;
+}
+
 .shorts-reel-iframe,
 .shorts-reel-poster {
   display: block;
