@@ -15,7 +15,12 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:agent": "playwright test e2e/agent-ux-audit.spec.ts",
     "test:e2e:visual": "playwright test e2e/visual-regression.spec.ts",
-    "test:e2e:visual:update": "playwright test e2e/visual-regression.spec.ts --update-snapshots"
+    "test:e2e:visual:update": "playwright test e2e/visual-regression.spec.ts --update-snapshots",
+    "docs:scan": "node tools/docgen/cli.mjs scan",
+    "docs:build": "node tools/docgen/cli.mjs build",
+    "docs:capture": "playwright test -c playwright.doc.config.ts",
+    "docs": "npm run docs:capture && npm run docs:build",
+    "postinstall": "playwright install chromium"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

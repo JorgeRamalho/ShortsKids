@@ -44,6 +44,20 @@ Opcional: copie `.env.example` para `.env.local` e preencha `YOUTUBE_API_KEY` pa
 - Fila de revisão
 - Laboratório do classificador
 
+## Documentação do projeto (Playwright)
+
+A pasta `tools/docgen` é a aplicação que **lê o repositório** e gera documentação seguindo a **conduta Playwright** (planejar → isolar → localizar → interagir → verificar → registrar).
+
+```bash
+npm run docs:build    # inventário + Markdown + docs/index.html (sem servidor)
+npm run docs:capture  # screenshots das rotas (sobe next start automaticamente)
+npm run docs          # capturas + rebuild completo
+```
+
+Após `npm install`, o `postinstall` baixa o Chromium do Playwright. Se `docs:capture` falhar com “Executable doesn't exist”, rode `npx playwright install chromium`.
+
+Artefatos em `docs/`; conduta detalhada em `docs/conduta-playwright.md`.
+
 ## Limite honesto desta versão
 
 A triagem atual lê metadados, não o vídeo quadro a quadro. Um título inocente ainda pode esconder conteúdo ruim. A próxima etapa é legenda, áudio e visão computacional, sempre com revisão humana.

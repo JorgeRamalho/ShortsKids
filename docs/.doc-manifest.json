@@ -1,0 +1,54 @@
+{
+  "capturedAt": "2026-12-23T20:03:15.137Z",
+  "baseURL": "http://localhost:3000",
+  "routes": [
+    {
+      "path": "/",
+      "name": "inicio",
+      "title": "Início (feed)",
+      "screenshot": "docs/assets/screenshots/inicio.png"
+    },
+    {
+      "path": "/explorar",
+      "name": "explorar",
+      "title": "Explorar por tema",
+      "screenshot": "docs/assets/screenshots/explorar.png"
+    },
+    {
+      "path": "/curtidos",
+      "name": "curtidos",
+      "title": "Curtidos",
+      "screenshot": "docs/assets/screenshots/curtidos.png"
+    },
+    {
+      "path": "/guardados",
+      "name": "guardados",
+      "title": "Guardados",
+      "screenshot": "docs/assets/screenshots/guardados.png"
+    },
+    {
+      "path": "/como-funciona",
+      "name": "como-funciona",
+      "title": "Como funciona",
+      "screenshot": "docs/assets/screenshots/como-funciona.png"
+    },
+    {
+      "path": "/privacidade",
+      "name": "privacidade",
+      "title": "Privacidade",
+      "screenshot": "docs/assets/screenshots/privacidade.png"
+    },
+    {
+      "path": "/pais",
+      "name": "pais-portal",
+      "title": "Área do responsável (portal)",
+      "screenshot": "docs/assets/screenshots/pais-portal.png"
+    },
+    {
+      "path": "/assistir/qPPLeZPiy00",
+      "name": "assistir-reel",
+      "title": "Assistir (reel vertical)",
+      "screenshot": "docs/assets/screenshots/assistir-reel.png"
+    }
+  ]
+}

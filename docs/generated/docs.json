@@ -1,0 +1,576 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-23T20:03:24.250Z",
+    "conductVersion": "playwright-doc-1.0"
+  },
+  "conduct": {
+    "stages": [
+      {
+        "id": "plan",
+        "order": 1,
+        "title": "Planejar (inventário)",
+        "playwrightParallel": "Test planning & user scenarios",
+        "description": "Mapear rotas, APIs, componentes e cenários E2E existentes antes de escrever qualquer página de doc.",
+        "artifacts": [
+          "docs/generated/scan.json",
+          "docs/arquitetura.md"
+        ],
+        "command": "npm run docs:scan"
+      },
+      {
+        "id": "isolate",
+        "order": 2,
+        "title": "Isolar (escopo por página)",
+        "playwrightParallel": "Test isolation",
+        "description": "Cada seção da documentação cobre um fluxo ou módulo independente, como um teste sem estado compartilhado.",
+        "artifacts": [
+          "docs/rotas.md",
+          "docs/api.md",
+          "docs/componentes.md"
+        ],
+        "command": "npm run docs:build"
+      },
+      {
+        "id": "locate",
+        "order": 3,
+        "title": "Localizar (acessibilidade e papéis)",
+        "playwrightParallel": "Locators (getByRole, getByLabel)",
+        "description": "Extrair dos testes E2E os seletores semânticos usados — referência viva de como a UI se apresenta.",
+        "artifacts": [
+          "docs/fluxos-e2e.md",
+          "docs/matriz-playwright.md"
+        ],
+        "command": "npm run docs:build"
+      },
+      {
+        "id": "act",
+        "order": 4,
+        "title": "Interagir (jornadas documentadas)",
+        "playwrightParallel": "Actions & test.step",
+        "description": "Capturas Playwright com test.step por rota; cada passo vira evidência na documentação visual.",
+        "artifacts": [
+          "docs/assets/screenshots/*.png",
+          "docs/.doc-manifest.json"
+        ],
+        "command": "npm run docs:capture"
+      },
+      {
+        "id": "assert",
+        "order": 5,
+        "title": "Verificar (garantias do produto)",
+        "playwrightParallel": "Assertions & expect",
+        "description": "Listar o que os testes garantem (URLs, visibilidade, regras de UX) como contrato documentado.",
+        "artifacts": [
+          "docs/garantias.md"
+        ],
+        "command": "npm run docs:build"
+      },
+      {
+        "id": "report",
+        "order": 6,
+        "title": "Registrar (relatório navegável)",
+        "playwrightParallel": "HTML reporter & trace",
+        "description": "Gerar bundle JSON + visualizador estático e Markdown para revisão humana e CI.",
+        "artifacts": [
+          "docs/generated/docs.json",
+          "docs/index.html"
+        ],
+        "command": "npm run docs"
+      }
+    ]
+  },
+  "project": {
+    "name": "shortskids",
+    "version": "0.1.0",
+    "description": "Curadoria de YouTube Shorts para crianças. O feed infantil só mostra vídeos aprovados. A criança não navega em [youtube.com/shorts](https://www.youtube.com/shorts).\n\n## Por que este desenho"
+  },
+  "scan": {
+    "scannedAt": "2026-12-23T20:02:25.001Z",
+    "project": {
+      "name": "shortskids",
+      "version": "0.1.0",
+      "description": "Curadoria de YouTube Shorts para crianças. O feed infantil só mostra vídeos aprovados. A criança não navega em [youtube.com/shorts](https://www.youtube.com/shorts).\n\n## Por que este desenho"
+    },
+    "routes": [
+      {
+        "path": "/",
+        "file": "src/app/page.tsx",
+        "summary": ""
+      },
+      {
+        "path": "/assistir/:id",
+        "file": "src/app/assistir/[id]/page.tsx",
+        "summary": "Vídeo com o qual a sessão do reel começou — a playlist não remonta ao trocar de Short no swipe."
+      },
+      {
+        "path": "/como-funciona",
+        "file": "src/app/como-funciona/page.tsx",
+        "summary": ""
+      },
+      {
+        "path": "/curtidos",
+        "file": "src/app/curtidos/page.tsx",
+        "summary": ""
+      },
+      {
+        "path": "/explorar",
+        "file": "src/app/explorar/page.tsx",
+        "summary": ""
+      },
+      {
+        "path": "/guardados",
+        "file": "src/app/guardados/page.tsx",
+        "summary": ""
+      },
+      {
+        "path": "/pais",
+        "file": "src/app/pais/page.tsx",
+        "summary": ""
+      },
+      {
+        "path": "/privacidade",
+        "file": "src/app/privacidade/page.tsx",
+        "summary": ""
+      }
+    ],
+    "api": [
+      {
+        "path": "/api/analyze",
+        "file": "src/app/api/analyze/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/api/cron/scan",
+        "file": "src/app/api/cron/scan/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/api/favorites",
+        "file": "src/app/api/favorites/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "path": "/api/feed",
+        "file": "src/app/api/feed/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/api/lab",
+        "file": "src/app/api/lab/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/api/parent",
+        "file": "src/app/api/parent/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "path": "/api/parent/register",
+        "file": "src/app/api/parent/register/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/api/review",
+        "file": "src/app/api/review/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "path": "/api/scan",
+        "file": "src/app/api/scan/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/api/settings",
+        "file": "src/app/api/settings/route.ts",
+        "methods": [
+          "GET",
+          "POST",
+          "PUT"
+        ]
+      },
+      {
+        "path": "/api/stats",
+        "file": "src/app/api/stats/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/api/videos/:id",
+        "file": "src/app/api/videos/[id]/route.ts",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "name": "AppChrome",
+        "file": "src/components/AppChrome.tsx"
+      },
+      {
+        "name": "BackToTop",
+        "file": "src/components/BackToTop.tsx"
+      },
+      {
+        "name": "Mascot",
+        "file": "src/components/Mascot.tsx"
+      },
+      {
+        "name": "NavIcon",
+        "file": "src/components/NavIcon.tsx"
+      },
+      {
+        "name": "ParentAuthGate",
+        "file": "src/components/ParentAuthGate.tsx"
+      },
+      {
+        "name": "ParentRegisterWizard",
+        "file": "src/components/ParentRegisterWizard.tsx"
+      },
+      {
+        "name": "ShortsReel",
+        "file": "src/components/ShortsReel.tsx"
+      },
+      {
+        "name": "StarIcon",
+        "file": "src/components/StarIcon.tsx"
+      },
+      {
+        "name": "VideoCard",
+        "file": "src/components/VideoCard.tsx"
+      }
+    ],
+    "lib": [
+      {
+        "name": "auth",
+        "file": "src/lib/auth.ts"
+      },
+      {
+        "name": "channels",
+        "file": "src/lib/channels.ts"
+      },
+      {
+        "name": "classifier",
+        "file": "src/lib/classifier.ts"
+      },
+      {
+        "name": "favorites",
+        "file": "src/lib/favorites.ts"
+      },
+      {
+        "name": "feedApi",
+        "file": "src/lib/feedApi.ts"
+      },
+      {
+        "name": "kidsEducationalScope",
+        "file": "src/lib/kidsEducationalScope.ts"
+      },
+      {
+        "name": "lab",
+        "file": "src/lib/lab.ts"
+      },
+      {
+        "name": "likes",
+        "file": "src/lib/likes.ts"
+      },
+      {
+        "name": "navigateHome",
+        "file": "src/lib/navigateHome.ts"
+      },
+      {
+        "name": "parent-account",
+        "file": "src/lib/parent-account.ts"
+      },
+      {
+        "name": "pipeline",
+        "file": "src/lib/pipeline.ts"
+      },
+      {
+        "name": "reelMix",
+        "file": "src/lib/reelMix.ts"
+      },
+      {
+        "name": "scanScheduler",
+        "file": "src/lib/scanScheduler.ts"
+      },
+      {
+        "name": "store",
+        "file": "src/lib/store.ts"
+      },
+      {
+        "name": "types",
+        "file": "src/lib/types.ts"
+      },
+      {
+        "name": "watch-time",
+        "file": "src/lib/watch-time.ts"
+      },
+      {
+        "name": "youtube",
+        "file": "src/lib/youtube.ts"
+      }
+    ]
+  },
+  "e2e": {
+    "files": [
+      {
+        "file": "agent-ux-audit.spec.ts",
+        "describes": [
+          "Agent UX audit"
+        ],
+        "tests": [
+          "regras em / e /explorar"
+        ],
+        "navigationTargets": [],
+        "dynamicGotoVars": [
+          "route"
+        ],
+        "locators": {
+          "roles": [],
+          "labels": []
+        },
+        "assertionKinds": []
+      },
+      {
+        "file": "entry-static.spec.ts",
+        "describes": [
+          "Página de entrada estática (index.html)"
+        ],
+        "tests": [
+          "estrutura, botão e script de health-check",
+          "tokens visuais alinhados (altura mínima do CTA)"
+        ],
+        "navigationTargets": [],
+        "dynamicGotoVars": [
+          "entryUrl",
+          "entryUrl"
+        ],
+        "locators": {
+          "roles": [
+            {
+              "role": "link",
+              "name": "/abrir o app/i"
+            }
+          ],
+          "labels": []
+        },
+        "assertionKinds": []
+      },
+      {
+        "file": "parent-gate.spec.ts",
+        "describes": [
+          "Área dos pais"
+        ],
+        "tests": [
+          "bloqueia painel sem PIN e abre com PIN padrão"
+        ],
+        "navigationTargets": [
+          "/pais"
+        ],
+        "dynamicGotoVars": [],
+        "locators": {
+          "roles": [
+            {
+              "role": "heading",
+              "name": "/área do responsável/i"
+            },
+            {
+              "role": "button",
+              "name": "/entrar com pin/i"
+            },
+            {
+              "role": "heading",
+              "name": "/painel do responsável/i"
+            }
+          ],
+          "labels": [
+            "/^pin$/i"
+          ]
+        },
+        "assertionKinds": []
+      },
+      {
+        "file": "shorts-reel-navigation.spec.ts",
+        "describes": [
+          "Reel /assistir — navegação vertical"
+        ],
+        "tests": [
+          "playlist alinhada ao feed e Short anterior acima do atual",
+          "seta para baixo e para cima troca o Short ativo",
+          "roda para baixo e para cima como no YouTube Shorts",
+          "pode subir vários Shorts após descer na mesma sessão"
+        ],
+        "navigationTargets": [
+          "/assistir/${videoId}"
+        ],
+        "dynamicGotoVars": [],
+        "locators": {
+          "roles": [],
+          "labels": []
+        },
+        "assertionKinds": [
+          "toBeVisible",
+          "toHaveURL"
+        ]
+      },
+      {
+        "file": "ux-shell.spec.ts",
+        "describes": [
+          "Shell UX — navegação e layout"
+        ],
+        "tests": [
+          "skip link e conteúdo principal acessível",
+          "menu inferior no mobile e roteamento",
+          "navegação superior em tablet e desktop",
+          "cards de vídeo com nome acessível"
+        ],
+        "navigationTargets": [
+          "/"
+        ],
+        "dynamicGotoVars": [],
+        "locators": {
+          "roles": [
+            {
+              "role": "link",
+              "name": "/ir para o conteúdo/i"
+            },
+            {
+              "role": "navigation",
+              "name": "/menu principal/i"
+            },
+            {
+              "role": "link",
+              "name": "/explorar/i"
+            },
+            {
+              "role": "navigation",
+              "name": "/filtrar shorts por tema/i"
+            },
+            {
+              "role": "navigation",
+              "name": "/menu principal/i"
+            },
+            {
+              "role": "link",
+              "name": "/explorar/i"
+            }
+          ],
+          "labels": []
+        },
+        "assertionKinds": [
+          "toBeVisible",
+          "toHaveURL"
+        ]
+      },
+      {
+        "file": "visual-regression.spec.ts",
+        "describes": [
+          "Regressão visual"
+        ],
+        "tests": [
+          "feed da home",
+          "shell do reel /assistir",
+          "estado vazio de favoritos"
+        ],
+        "navigationTargets": [
+          "/",
+          "/assistir/${videoId}",
+          "/guardados"
+        ],
+        "dynamicGotoVars": [],
+        "locators": {
+          "roles": [
+            {
+              "role": "link",
+              "name": "/voltar ao início/i"
+            }
+          ],
+          "labels": []
+        },
+        "assertionKinds": [
+          "toBeVisible"
+        ]
+      }
+    ],
+    "totals": {
+      "tests": 15,
+      "describes": 6
+    }
+  },
+  "manifest": {
+    "capturedAt": "2026-12-23T20:03:15.137Z",
+    "baseURL": "http://localhost:3000",
+    "routes": [
+      {
+        "path": "/",
+        "name": "inicio",
+        "title": "Início (feed)",
+        "screenshot": "docs/assets/screenshots/inicio.png"
+      },
+      {
+        "path": "/explorar",
+        "name": "explorar",
+        "title": "Explorar por tema",
+        "screenshot": "docs/assets/screenshots/explorar.png"
+      },
+      {
+        "path": "/curtidos",
+        "name": "curtidos",
+        "title": "Curtidos",
+        "screenshot": "docs/assets/screenshots/curtidos.png"
+      },
+      {
+        "path": "/guardados",
+        "name": "guardados",
+        "title": "Guardados",
+        "screenshot": "docs/assets/screenshots/guardados.png"
+      },
+      {
+        "path": "/como-funciona",
+        "name": "como-funciona",
+        "title": "Como funciona",
+        "screenshot": "docs/assets/screenshots/como-funciona.png"
+      },
+      {
+        "path": "/privacidade",
+        "name": "privacidade",
+        "title": "Privacidade",
+        "screenshot": "docs/assets/screenshots/privacidade.png"
+      },
+      {
+        "path": "/pais",
+        "name": "pais-portal",
+        "title": "Área do responsável (portal)",
+        "screenshot": "docs/assets/screenshots/pais-portal.png"
+      },
+      {
+        "path": "/assistir/qPPLeZPiy00",
+        "name": "assistir-reel",
+        "title": "Assistir (reel vertical)",
+        "screenshot": "docs/assets/screenshots/assistir-reel.png"
+      }
+    ]
+  }
+}
